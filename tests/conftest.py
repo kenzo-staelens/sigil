@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 import yaml
 
@@ -55,3 +57,12 @@ def resolved_config(raw_config_dict):
     """Return a resolved tree (after Resolver) for testing Builder and ScriptLoader."""
     resolver = Resolver()
     return resolver.resolve_inheritance(raw_config_dict)  # returns root
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    """Isolated registry so tests never touch the real ~/.sigil."""
+    home = tmp_path / 'home'
+    home.mkdir()
+    monkeypatch.setattr(Path, 'home', lambda: home)
+    return home

@@ -16,6 +16,7 @@ from .entrypoint import run_from_config
 from .models import (
     Argument,
     ArgumentGroup,
+    ExitCodes,
     LibArgParser,
     ParserConfig,
     SubcommandModule,
@@ -27,6 +28,7 @@ from .script_sources import (
 from .stages import (
     Builder,
     Parser,
+    Registry,
     Resolver,
     ScriptLoader,
 )
@@ -35,10 +37,12 @@ __all__ = [
     'run_from_config',
     'Argument',
     'ArgumentGroup',
+    'ExitCodes',
     'LibArgParser',
     'ParserConfig',
     'SubcommandModule',
     'Parser',
+    'Registry',
     'Resolver',
     'Builder',
     'ScriptLoader',

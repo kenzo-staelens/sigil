@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.7.0] - 21/10/2026
+
+### Added
+
+- Added support for argparse-style parent parsers
+- Added a registry to resolve argparse-style parent parsers to sigils
+- Added a command to manually link commands to the registry
+- Added proper exit codes
+- Added v2 manifest schema
+
 ## [1.6.0] - 21/10/2026
 
 ### Changed

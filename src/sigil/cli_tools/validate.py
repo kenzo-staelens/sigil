@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from sigil import Builder, Parser, Resolver
+from sigil.models import ExitCodes
 
 from .util import get_datasource, registers
 
@@ -53,7 +54,7 @@ def _validate_project(
 
     if not (projectpath/manifest_filename).exists():
         _logger.error('missing manifest, aborting.')
-        sys.exit(1)
+        sys.exit(ExitCodes.MISSING_MANIFEST.value)
 
     datasource = get_datasource(datasource_name)
     raw = Parser(datasource).load(projectroot, manifest_filename)
@@ -61,7 +62,7 @@ def _validate_project(
     # these are easier for us to check
     if 'root' not in raw:
         _logger.error('missing required root command')
-        sys.exit(2)
+        sys.exit(ExitCodes.MISSING_ROOT.value)
 
     resolved = Resolver.resolve_inheritance(raw) #alerts basic structural errors for us
     Builder.build(resolved)  # catches the case for "only one default subcommand"

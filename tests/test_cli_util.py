@@ -2,7 +2,8 @@ import argparse
 
 import pytest
 
-from sigil.cli_tools.util import COMMAND_REGISTRY, REGISTER_CALLABLES
+from sigil.cli_tools.util import COMMAND_REGISTRY, REGISTER_CALLABLES, get_datasource
+from sigil.models import ExitCodes
 
 
 def test_cli_util(
@@ -12,7 +13,7 @@ def test_cli_util(
     parser.add_argument('--version', action='version', version='Sigil x.x.x')
     sub = parser.add_subparsers(title="subcommands", dest='command')
 
-    assert len(REGISTER_CALLABLES) == 4
+    assert len(REGISTER_CALLABLES) == 5
     for fn in REGISTER_CALLABLES:
         fn(sub)
 
@@ -25,3 +26,9 @@ def test_cli_util(
     print('xxx',captured)
     for k in COMMAND_REGISTRY.keys():
         assert k in captured
+
+def test_unknown_datasource_exits_with_code(capsys):
+    with pytest.raises(SystemExit) as e:
+        get_datasource('NopeSource')
+    # sys.exit(Enum) would exit 1 with the enum printed, not its value
+    assert e.value.code == ExitCodes.MISSING_DATASOURCE.value

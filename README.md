@@ -174,6 +174,40 @@ chmod +x mycli.py
 
 ## Configuration Reference
 
+### Manifest (v2)
+
+The manifest (`manifest.yml`) is the entry point of a sigil. It lists which files make up the
+command tree and which other sigils this one depends on.
+
+```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/manifest.v2.schema.json
+manifest_version: v2
+name: mycli
+description: "My awesome CLI."
+version: "1.0.0"
+author: "me"
+license: MIT
+include:
+  - yml/*.yml
+depends:
+  - shared_args
+```
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `manifest_version` | recommended | Manifest format version, `v2` for this layout. |
+| `name` | yes | Name of the project. |
+| `description` | no | Short description of the project. |
+| `version` | recommended | Version of your sigil, e.g. `1.0.0`. |
+| `author` | no | Author of the project. |
+| `license` | no | License identifier, e.g. `MIT`. |
+| `include` | yes | List of definition files (relative to the manifest). Glob patterns such as `yml/*.yml` are supported. |
+| `depends` | no | Other sigils this one needs (see [Inheritance](#inheritance)). Defaults to `[]`. |
+
+> [!NOTE]
+> At runtime only `include` and `depends` are read. The other fields are metadata for humans and tooling.
+> `sigil init` generates a v2 manifest with all fields.
+
 ### Root Command
 
 | Field | Description |
@@ -197,6 +231,7 @@ chmod +x mycli.py
 | `default` | If `True`, this subcommand is used when no subcommand is given |
 | `load` | If `False` skips this command (or top level object) from being loaded into the command tree (default `True`) |
 | `requirements` | (Optional) List of pip requirements that this subcommand requires. |
+| `inherit` | standin for standard argparse parents. Attaches another parser (from another sigil) as parent. |
 | any other parser kwarg | except for `dest` (on command groups), `parents` and `formatter_class` they are all supported |
 
 > [!NOTE]
@@ -204,8 +239,7 @@ chmod +x mycli.py
 <!---->
 > [!IMPORTANT]
 > `parent` does not refer to argparse's `parents` parameter but is only used to resolve the parser tree.
-> Parser (multi-)inheritance isn't supported but can be (rougly) emulated by
-> adding arguments to `parent` commands in the tree.
+> use `inherit` instead to use other sigils as common parsers
 
 ### Argument
 
@@ -250,6 +284,41 @@ remove or otherwise modify `args` and `ctx` to enrich or modify the behaviour of
 You are still able to reference each subcommand from args via `args._sigil_internal_<command_name>`
 (`command_name` being the "name" parameter of your command, not it's key).
 
+### Inheritance
+
+A sigil can reuse the root arguments of another sigil (argparse
+[parents](https://docs.python.org/3/library/argparse.html#parents)): list it under `depends`
+in the manifest, then reference it with `inherit` on any command (the root or a subcommand).
+
+```yaml
+# manifest.yml
+depends:
+  - shared_args
+```
+
+```yaml
+# yml/*.yml
+mycli:
+  name: mycli
+  inherit:
+    - shared_args
+```
+
+The parent is a regular sigil, but its root must set `add_help: false` (argparse does not allow
+both parent and child to define `-h`).
+
+Dependencies are looked up in `~/.sigil/registry`. Run `sigil link <parent_path>` once so the
+parent is registered (a sigil is also registered automatically whenever it is run).
+See `examples/inherit_lib` and `examples/inherit_app`.
+
+> [!IMPORTANT]
+> Names in `depends` and `inherit` are the parent's **root command `name`**, not its manifest `name`.
+> `inherit` only works for names also listed in `depends`.
+> A name missing from the registry exits with `MISSING_DEPENDENCY`.
+<!---->
+> [!IMPORTANT]
+> inherited parsers are read using the same datasource class as the main command.
+
 ## Sigil CLI Commands
 
 `sigil` ships with its own lightweight toolbelt to manage your projects:
@@ -260,6 +329,7 @@ You are still able to reference each subcommand from args via `args._sigil_inter
 | `sigil validate [project_path, default '.']` | Checks your sigil definition for schema errors and missing references. Run this after heavy edits to catch mistakes early. |
 | `sigil tree [project_path, default '.']` | Print the command structure of a sigil. |
 | `sigil requirements [project_path, default '.']` | Generate a requirements.txt file from active subcommands in the sigil. |
+| `sigil link [project_path, default '.']` | Add a sigil to the registry. |
 
 > [!NOTE]
 > Your generated CLI (the one you build with Sigil) is completely separate from the `sigil` management
@@ -312,3 +382,19 @@ You can also pass a pre‑loaded dictionary directly by wrapping it:
 # exact dictreader implementation deliberately omitted
 run_from_config(my_dict, datasource=DictReader)
 ```
+
+## Exit codes
+
+Sigil exits with the following codes on errors:
+
+| Code | Name | Meaning |
+| --- | --- | --- |
+| 1 | `FILE_NOT_FOUND` | A referenced file was not found |
+| 2 | `MISSING_DATASOURCE` | The datasource could not be determined |
+| 3 | `MISSING_MANIFEST` | The manifest is missing or empty |
+| 4 | `BAD_MANIFEST` | A file could not be parsed |
+| 5 | `MISSING_ROOT` | No `root` command is defined |
+| 6 | `MISSING_DEPENDENCY` | A `depends` entry is not in the registry |
+| 7 | `NAME_EXISTS` | The project already exists (`sigil init`) |
+| 8 | `BAD_COMMAND` | A command that needs a subcommand was run without one |
+| 9 | `MISSING_SCRIPT` | A command script could not be loaded |

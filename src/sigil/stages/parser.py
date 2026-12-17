@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from sigil.datasource import DataSource
-from sigil.models import Argument, ParserConfig
+from sigil.models import Argument, ExitCodes, ParserConfig
 
 _logger = logging.getLogger(__name__)
 
@@ -80,6 +80,22 @@ class Parser:
             )
         return valid_entries
 
+    def get_dependencies(
+        self,
+        config_root: str | Path,
+        manifest_file: str = 'manifest.yml',
+    ) -> list[str]:
+        config_root_path = Path(config_root)
+
+        manifest = self.datasource.read(config_root_path, manifest_file)
+        if not manifest:
+            _logger.critical("could not load manifest, aborting")
+            sys.exit(ExitCodes.MISSING_MANIFEST.value)
+        depends = manifest.get('depends')
+        if depends is None:
+            depends = []
+        return depends
+
     def load(
         self,
         config_root: str | Path,
@@ -90,7 +106,7 @@ class Parser:
         manifest = self.datasource.read_manifest(config_root_path, manifest_file)
         if not manifest:
             _logger.critical("could not load manifest, aborting")
-            sys.exit(1)
+            sys.exit(ExitCodes.MISSING_MANIFEST.value)
         loaded_config = {}
 
         for entry in manifest:

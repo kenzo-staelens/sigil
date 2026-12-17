@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/manifest.v2.schema.json
+manifest_version: v2
+name: inherit_lib
+description: "Shared arguments, meant to be inherited by other sigils."
+version: "1.0.0"
+author: "Sigil"
+license: MIT
+include:
+  - yml/root.yml

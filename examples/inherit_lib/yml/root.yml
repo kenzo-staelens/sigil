@@ -1,0 +1,13 @@
+root:
+  name: inherit_lib
+  # argparse rule: a parent parser must not add -h/--help itself
+  add_help: false
+  args:
+    - name:
+        - --verbose
+        - -v
+      action: store_true
+      help: increase verbosity
+    - name: --config
+      default: config.toml
+      help: path to a config file

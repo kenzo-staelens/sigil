@@ -3,7 +3,7 @@ import sys
 from argparse import Namespace
 from pathlib import Path
 
-from sigil.models import LibArgParser, ParserConfig
+from sigil.models import ExitCodes, LibArgParser, ParserConfig
 from sigil.script_sources import ScriptSource
 
 from .builder import COMMAND_DEST_FMT
@@ -59,7 +59,7 @@ class ScriptLoader:
         if next_value is None:
             # if subcommands exist but no subcommand is used print help instead
             root_parser.parse_args(sys.argv[1:] + ['--help'])
-            sys.exit(2) # nothing to do here
+            sys.exit(ExitCodes.BAD_COMMAND.value) # nothing to do here
 
         return found_scripts + cls.get_scripts(
             args,
@@ -82,5 +82,5 @@ class ScriptLoader:
                 # prevent your subcommand from turning your environment
                 # into undefined soup by not continuing execution
                 _logger.critical(f'failed to load script "{script}"\n  {e}')
-                sys.exit(2)
+                sys.exit(ExitCodes.MISSING_SCRIPT.value)
             module.run(namespace, context)

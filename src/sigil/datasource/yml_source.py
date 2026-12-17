@@ -6,6 +6,8 @@ from pathlib import Path
 
 import yaml
 
+from sigil.models import ExitCodes
+
 from .datasource import DataSource
 from .helper import expandpath
 
@@ -22,10 +24,10 @@ class YmlSource(DataSource):
                 return yaml.load(f.read(), Loader=yaml.SafeLoader)
         except FileNotFoundError:
             _logger.error(f"file '{target}' not found")
-            sys.exit(1)
+            sys.exit(ExitCodes.FILE_NOT_FOUND.value)
         except yaml.error.YAMLError as e:
             _logger.error(f"malformed yaml file ({target})\n  {e}")
-            sys.exit(1)
+            sys.exit(ExitCodes.BAD_MANIFEST.value)
 
 
     def read_manifest(self, root_path: Path, filename: str) -> list | None:

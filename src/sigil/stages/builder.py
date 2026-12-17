@@ -29,6 +29,7 @@ class Builder:
                 try:
                     argparser = argparse_group.add_parser(
                         subcommand.name,
+                        parents=subcommand.parents,
                         help=subcommand.help,
                         **subcommand.parser_kwargs,
                     )
@@ -103,6 +104,7 @@ class Builder:
     ) -> LibArgParser:
         root_parser = LibArgParser(
             root_data.name,
+            parents=root_data.parents,
             **root_data.parser_kwargs,
         )
         for arg in root_data.args or []:

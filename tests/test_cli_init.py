@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from sigil.cli_tools.init import create_project
+from sigil.models import ExitCodes
 
 
 def test_create_project_success(tmp_path: Path):
@@ -55,7 +56,7 @@ def test_create_project_already_exists(tmp_path: Path):
     # Should exit with SystemExit
     with pytest.raises(SystemExit) as exc_info:
         create_project(project_name, target_dir)
-    assert exc_info.value.code == 0
+    assert exc_info.value.code == ExitCodes.NAME_EXISTS.value
 
 def test_create_project_nested_path(tmp_path: Path):
     """Test that create_project handles nested target paths correctly."""

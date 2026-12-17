@@ -7,3 +7,6 @@ dist/
 coverage.*
 .vscode/
 .pytest_cache/
+
+# scrap location
+dev_sandbox/

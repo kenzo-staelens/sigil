@@ -1,9 +1,12 @@
+import sys
+from logging import Logger
 from pathlib import Path
 from typing import Any
 
 from .datasource import DataSource, JSONSource
+from .models import ExitCodes, LibArgParser, ParserConfig
 from .script_sources import FilesystemScriptSource, ScriptSource
-from .stages import Builder, Parser, Resolver, ScriptLoader
+from .stages import Builder, Parser, Registry, Resolver, ScriptLoader
 
 DEFAULT_SOURCE = JSONSource
 
@@ -13,6 +16,8 @@ try:
 except (ImportError, ModuleNotFoundError):
     pass
 
+
+logger = Logger(__name__)
 
 # default to yamlloader, use whatever datastore you feel like
 def run_from_config(
@@ -24,11 +29,7 @@ def run_from_config(
         manifest_target='manifest.yml',
         script_source: ScriptSource=FilesystemScriptSource  # also default to FS scripts
     ) -> None:
-    raw_data = Parser(datasource).load(config_root, manifest_target)
-    resolved = Resolver.resolve_inheritance(raw_data)
-    # parser beyond here is an argparser
-    parser = Builder.build(resolved)
-
+    resolved, parser = load_from_config(config_root, datasource, manifest_target)
     execution_context = {}
 
     if resolved.known_args:
@@ -41,3 +42,36 @@ def run_from_config(
     scriptloader = ScriptLoader(config_root, resolved.script_dir, script_source)
     scripts = scriptloader.get_scripts(args, 'root', parser, {'root': resolved})
     scriptloader.run_scripts(scripts, args, execution_context)
+
+def load_from_config(
+    config_root: str | Path,
+    datasource: DataSource | type[DataSource] = (
+        # default to ymlsource if can import
+        DEFAULT_SOURCE
+    ),
+    manifest_target='manifest.yml',
+) -> tuple[ParserConfig, LibArgParser]:
+    parser = Parser(datasource)
+    raw_data = parser.load(config_root, manifest_target)
+    Registry().write_registry(raw_data['root'].name,config_root)
+    depends = parser.get_dependencies(config_root, manifest_target)
+    # NOTE: dependency parsers are *not* cached during a run
+    dependency_parsers = _handle_dependencies(depends, datasource)
+    resolved = Resolver.resolve_inheritance(raw_data, dependency_parsers)
+    # parser beyond here is an argparser
+    parser = Builder.build(resolved)
+    return resolved, parser
+
+def _handle_dependencies(
+        depends: list[str],
+        datasource: DataSource | type[DataSource],
+    ) -> dict[str, LibArgParser]:
+    registry = Registry().read_registry()
+    for dep in depends:
+        if dep not in registry:
+            logger.critical('could not resolve dependency %s', dep)
+            sys.exit(ExitCodes.MISSING_DEPENDENCY.value)
+    dependency_parsers = {}
+    for dep in depends:
+        dependency_parsers[dep] = load_from_config(registry[dep], datasource)[1]
+    return dependency_parsers

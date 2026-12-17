@@ -1,7 +1,7 @@
 import logging
 import sys
 
-from sigil.models import ParserConfig
+from sigil.models import ExitCodes, LibArgParser, ParserConfig
 
 _logger = logging.getLogger(__name__)
 
@@ -10,6 +10,7 @@ class Resolver:
     def resolve_inheritance(
         cls,
         raw_config: dict[str, ParserConfig],
+        dependencies: dict[str, LibArgParser] = None
     ) -> ParserConfig:
         # build the tree starting at "root", then attack items until
         # items can no longer be attached
@@ -20,43 +21,79 @@ class Resolver:
         resolved: dict[str, ParserConfig] = {}
         changed = True
 
+        if dependencies is None:
+            dependencies = {}
+
         if 'root' not in raw_config:
             _logger.critical('missing root definition, aborting.')
-            sys.exit(1)
+            sys.exit(ExitCodes.MISSING_ROOT.value)
+
+        cls._attach_dependencies(raw_config['root'], dependencies)
+        resolved['root'] = raw_config['root']
 
         while changed:
             changed = False # stays false unless something is attached
             for internal_id, config_item in raw_config.items():
-                if internal_id in resolved: # already resolved, "del" is dangerous
-                    continue
-
-                if internal_id == 'root':
-                    changed=True
-                    resolved[internal_id] = config_item
-                    break
-
-                parent = config_item.parent
-
-                if not parent or parent not in resolved:
-                    continue
-
-                # only attach if we can
-                changed = True
-                if config_item.load:
-                    # only actually attach if loaded
-                    # so we can still warn on actual orphans
-                    # while ignoring intentionally disabled objects
-                    subparsers = resolved[parent].subparsers
-                    subparsers[config_item.name]= config_item
-                    resolved[parent].subparsers = subparsers
-                else:
-                    _logger.info(f"{internal_id} marked as unloaded, ignoring tree")
-                    # no continue as we still need to register the key
-                    # such that it's children don't cause warnings
-                resolved[internal_id] = config_item
+                if cls._attach_config(
+                    internal_id,
+                    resolved,
+                    config_item,
+                    dependencies,
+                ):
+                    changed = True
 
         # log unattached items:
         for item in (raw_config.keys() - resolved.keys()):
             _logger.warning(f'Command {item} may be orphaned')
 
         return resolved['root']  # one "root" is required
+
+    @classmethod
+    def _attach_dependencies(
+        cls,
+        config_item: ParserConfig,
+        dependencies: dict[str, LibArgParser]
+    ):
+        # attach live dependencies for builder
+        for name in config_item.inherit:
+            if name in dependencies:
+                config_item.parents.append(dependencies[name])
+            else:
+                _logger.warning(
+                    'inherited parser %s was not found, ignoring.',
+                    name
+                )
+
+    @classmethod
+    def _attach_config(
+        cls,
+        internal_id: str,
+        resolved: dict[str, ParserConfig],
+        config_item: ParserConfig,
+        dependencies: dict[str, LibArgParser],
+    ) -> bool:
+        if internal_id in resolved: # already resolved, "del" is dangerous
+            return False
+
+        parent = config_item.parent
+
+        if not parent or parent not in resolved:
+            return False
+
+        cls._attach_dependencies(config_item, dependencies)
+
+        # only attach if we can
+        changed = True
+        if config_item.load:
+            # only actually attach if loaded
+            # so we can still warn on actual orphans
+            # while ignoring intentionally disabled objects
+            subparsers = resolved[parent].subparsers
+            subparsers[config_item.name]= config_item
+            resolved[parent].subparsers = subparsers
+        else:
+            _logger.info(f"{internal_id} marked as unloaded, ignoring tree")
+            # no continue as we still need to register the key
+            # such that it's children don't cause warnings
+        resolved[internal_id] = config_item
+        return changed

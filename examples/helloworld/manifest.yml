@@ -1,1 +1,9 @@
-- yml/root.yml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/manifest.v2.schema.json
+manifest_version: v2
+name: helloworld
+description: "A hello world example."
+version: "1.0.0"
+author: "Sigil"
+license: MIT
+include:
+  - yml/root.yml

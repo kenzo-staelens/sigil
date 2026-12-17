@@ -15,7 +15,7 @@ from sigil import (
 )
 
 
-def test_integration_run_from_config_with_capsys(tmp_path, capsys):
+def test_integration_run_from_config_with_capsys(tmp_path, home, capsys):
     """Test run_from_config and capture output."""
     # Same setup as above
     manifest = tmp_path / "manifest.yml"
@@ -53,7 +53,7 @@ include:
     captured = capsys.readouterr()
     assert captured.out.strip() == "Hello, Sigil!"
 
-def test_integration_run_from_config_with_unknown_args(tmp_path, capsys):
+def test_integration_run_from_config_with_unknown_args(tmp_path, home, capsys):
     """Test run_from_config and capture output."""
     # Same setup as above
     manifest = tmp_path / "manifest.yml"

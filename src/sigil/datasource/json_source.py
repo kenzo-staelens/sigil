@@ -5,6 +5,8 @@ import sys
 import warnings
 from pathlib import Path
 
+from sigil.models import ExitCodes
+
 from .datasource import DataSource
 from .helper import expandpath
 
@@ -23,10 +25,10 @@ class JSONSource(DataSource):
                 return json.load(f)
         except FileNotFoundError:
             _logger.error(f"file '{target}' not found")
-            sys.exit(1)
+            sys.exit(ExitCodes.FILE_NOT_FOUND.value)
         except json.JSONDecodeError as e:
             _logger.error(f"malformed json file ({target})\n  {e}")
-            sys.exit(1)
+            sys.exit(ExitCodes.BAD_MANIFEST.value)
 
 
     def read_manifest(self, root_path: Path, filename: str) -> list | None:

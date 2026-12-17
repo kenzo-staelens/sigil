@@ -7,6 +7,10 @@ from typing import Any
 # but if you do *need* one for some reason, feel free to make a PR
 class DataSource(ABC):
     @abstractmethod
+    def read(self, root_path: Path, filename: str) -> dict:
+        ...
+
+    @abstractmethod
     def read_manifest(self, root_path: Path, target: Any) -> list | None:
         # current implementation expects a list of files, or none on error
         ...

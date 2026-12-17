@@ -5,6 +5,7 @@ import sys
 from collections.abc import Callable
 
 from sigil.datasource import DataSource
+from sigil.models import ExitCodes
 
 COMMAND_REGISTRY: 'dict[str, Callable[[argparse.Namespace]]]' = {}
 REGISTER_CALLABLES = []
@@ -32,5 +33,5 @@ def get_datasource(name: str) -> type[DataSource]:
     if name not in REAL_SOURCES:
         # if you somehow manage to get here
         print(f'could not determine datasource {name}')
-        sys.exit(1)
+        sys.exit(ExitCodes.MISSING_DATASOURCE.value)
     return REAL_SOURCES.get(name)
