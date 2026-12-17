@@ -20,13 +20,13 @@ class Registry:
             for line in f.readlines():
                 if not line.strip():
                     continue
-                data = line.strip().split(':')
+                data = line.strip().split(':', maxsplit=1)
                 if len(data) != 2:
                     logger.warning('Malformed registry entry: %s', line)
                     continue
                 k,v = data
                 if not Path(v).exists():
-                    logger.warning('Unknown sigil path: %s', line)
+                    logger.warning('Unknown or malformed sigil path: %s', line)
                     continue
                 registry[k] = v
         return registry
