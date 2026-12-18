@@ -39,7 +39,7 @@ def run_from_config(
         args = parser.parse_args()
 
 
-    scriptloader = ScriptLoader(config_root, resolved.script_dir, script_source)
+    scriptloader = ScriptLoader(config_root, script_source)
     scripts = scriptloader.get_scripts(args, 'root', parser, {'root': resolved})
     scriptloader.run_scripts(scripts, args, execution_context)
 
@@ -63,8 +63,8 @@ def load_from_config(
     return resolved, parser
 
 def _handle_dependencies(
-        depends: list[str],
-        datasource: DataSource | type[DataSource],
+        depends: dict[str, type[DataSource] | None],
+        default_datasource: DataSource | type[DataSource],
     ) -> dict[str, LibArgParser]:
     registry = Registry().read_registry()
     for dep in depends:
@@ -72,6 +72,11 @@ def _handle_dependencies(
             logger.critical('could not resolve dependency %s', dep)
             sys.exit(ExitCodes.MISSING_DEPENDENCY.value)
     dependency_parsers = {}
-    for dep in depends:
-        dependency_parsers[dep] = load_from_config(registry[dep], datasource)[1]
+    for dep, dep_datasource in depends.items():
+        datasource = dep_datasource or default_datasource
+        # args-only parser as argparse parent (see Builder.build_parent)
+        resolved, _ = load_from_config(registry[dep], datasource)
+        dependency_parsers[dep] = (
+            resolved, Builder.build_parent(resolved), registry[dep]
+        )
     return dependency_parsers

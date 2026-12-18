@@ -35,6 +35,9 @@ class FilesystemScriptSource(ScriptSource):
             rel_path = Path("_dynamic_") / module_dir.name
 
         package_name = ".".join(rel_path.parts)  # e.g., "subcommands.foo"
+        # an inherited sigil may have the same relative dir/name
+        # (scripts.root); namespace by sigil root dir so sys.modules doesn't clash
+        package_name = f"{config_root_path.name}.{package_name}"
         fully_qualified_name = (
             f"{package_name}.{module_name}"
             if package_name

@@ -35,6 +35,7 @@ class ParserConfig:
     # 1.7.0 inherit is ref to (root) parser from another sigil for argparse parents
     inherit: list[str] = field(default_factory=list)
     parents: list[LibArgParser] = field(default_factory=list)
+    inherited: 'list[tuple[str, ParserConfig]]' = field(default_factory=list)
 
     @classmethod
     def factory(cls, **kwargs):  # deliberate not via __init__

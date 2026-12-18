@@ -75,6 +75,9 @@
         "script": {
           "type": "string"
         },
+        "script_dir": {
+          "type": "string"
+        },
         "load": {
           "type": "boolean"
         },

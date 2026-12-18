@@ -213,7 +213,7 @@ depends:
 | Field | Description |
 | --- | --- |
 | `name` | Program name (used as `prog` in argparse) |
-| `script_dir` | Directory (relative to the config root) where command scripts are located |
+| `script_dir` | Directory (relative to the config root) where command scripts are located. Also settable on any command, see [Command](#command) |
 | `known_args` | Whether to use `parse_known_args` (`true`) or `parse_args` (`false`), default `false` |
 
 > [!NOTE]
@@ -227,11 +227,12 @@ depends:
 | `parent` | Parent command (must exist elsewhere in a config) |
 | `help` | Help text for this subcommand |
 | `script` | Python module name (without `.py`) inside `script_dir`, absolute paths supported |
+| `script_dir` | Overrides the script directory (relative to the config root) for this command and its subcommands |
 | `args` | List of argument definitions (see below) |
 | `default` | If `True`, this subcommand is used when no subcommand is given |
 | `load` | If `False` skips this command (or top level object) from being loaded into the command tree (default `True`) |
 | `requirements` | (Optional) List of pip requirements that this subcommand requires. |
-| `inherit` | standin for standard argparse parents. Attaches another parser (from another sigil) as parent. |
+| `inherit` | standin for standard argparse parents. Attaches another parser (from another sigil) as parent, and runs that sigil's scripts too (see [Inheritance](#inheritance)). |
 | any other parser kwarg | except for `dest` (on command groups), `parents` and `formatter_class` they are all supported |
 
 > [!NOTE]
@@ -280,6 +281,10 @@ Any additional args can be found in `ctx['other_args']` when using `parse_known_
 
 Scripts run in sequence from command -> subcommand -> sub sub command -> ... and each may add to,
 remove or otherwise modify `args` and `ctx` to enrich or modify the behaviour of subsequent scripts.
+Scripts of [inherited](#inheritance) sigils run as part of this sequence.
+
+A command uses the `script_dir` of the closest ancestor (or itself) that defines one, so a subtree
+can switch directory by setting `script_dir` on its top command (see `examples/multi_script_dir`).
 
 You are still able to reference each subcommand from args via `args._sigil_internal_<command_name>`
 (`command_name` being the "name" parameter of your command, not it's key).
@@ -307,6 +312,27 @@ mycli:
 The parent is a regular sigil, but its root must set `add_help: false` (argparse does not allow
 both parent and child to define `-h`).
 
+Inheriting also runs the parent's scripts, from the parent's own `script_dir` (relative to the
+parent's config root). They run **before** the inheriting command's own script, in this order:
+the parent's root script, then the script of the parent subcommand that was invoked.
+
+```text
+inherit_lib/        -> script1
+  inherit_lib_a     -> script2
+  inherit_lib_b     -> script3
+
+cmd/                -> script4
+  subcmd/           -> script5   (inherit: [inherit_lib])
+
+$ cmd subcmd inherit_lib_a      # runs script4, script1, script2, script5
+```
+
+The parent's subcommands are merged with the inheriting command's own subcommands, so both can be
+used side by side (`examples/inherit_app` does this: `calc add`, `calc mul` and the parent's
+`calc test`). On a name clash the inheriting command's own subcommand wins and a warning is logged.
+Scripts of the invoked parent subcommand run before the inheriting command's own script, while the
+scripts of the command's own subcommands run after it.
+
 Dependencies are looked up in `~/.sigil/registry`. Run `sigil link <parent_path>` once so the
 parent is registered (a sigil is also registered automatically whenever it is run).
 See `examples/inherit_lib` and `examples/inherit_app`.
@@ -316,8 +342,9 @@ See `examples/inherit_lib` and `examples/inherit_app`.
 > `inherit` only works for names also listed in `depends`.
 > A name missing from the registry exits with `MISSING_DEPENDENCY`.
 <!---->
-> [!IMPORTANT]
-> inherited parsers are read using the same datasource class as the main command.
+> [!NOTE]
+> inherited parsers are read using the same datasource class as the main command,
+> unless `depends` uses the long form to pick one: `- {name: shared_args, datasource: JSONSource}`.
 
 ## Sigil CLI Commands
 

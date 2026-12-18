@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from sigil.datasource import DataSource
+from sigil.datasource import REAL_SOURCES, DataSource
 from sigil.models import Argument, ExitCodes, ParserConfig
 
 _logger = logging.getLogger(__name__)
@@ -84,7 +84,7 @@ class Parser:
         self,
         config_root: str | Path,
         manifest_file: str = 'manifest.yml',
-    ) -> list[str]:
+    ) -> dict[str, type[DataSource]]:
         config_root_path = Path(config_root)
 
         manifest = self.datasource.read(config_root_path, manifest_file)
@@ -92,9 +92,15 @@ class Parser:
             _logger.critical("could not load manifest, aborting")
             sys.exit(ExitCodes.MISSING_MANIFEST.value)
         depends = manifest.get('depends')
+        dependencies = {}
         if depends is None:
             depends = []
-        return depends
+        for item in depends:
+            if isinstance(item, str):
+                dependencies[item] = None
+            elif isinstance(item, dict):
+                dependencies[item['name']] = self.get_datasource(item['datasource'])
+        return dependencies
 
     def load(
         self,
@@ -159,3 +165,10 @@ class Parser:
                 except Exception: # any failure is skipped
                     _logger.error(f'invalid argument definition,\n{arg}\nskipping')
             command_def['args'] = build_args
+
+    def get_datasource(self, name: str) -> type[DataSource]:
+        if name not in REAL_SOURCES:
+            # if you somehow manage to get here
+            print(f'could not determine datasource {name}')
+            sys.exit(ExitCodes.MISSING_DATASOURCE.value)
+        return REAL_SOURCES.get(name)

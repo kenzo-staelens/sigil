@@ -19,13 +19,15 @@ class Builder:
         base_parser: LibArgParser,
         parser_data: ParserConfig
     ) -> None:
-        if parser_data.subparsers:
+        # own subcommands + those of inherited sigils, one action
+        subcommands = cls._collect_subcommands(parser_data)
+        if subcommands:
             argparse_group = base_parser.add_subparsers(
                 dest=COMMAND_DEST_FMT % parser_data.name,
                 title='subcommands',
             )
             last_default = None  # find the last default
-            for _, subcommand in parser_data.subparsers.items():
+            for _, subcommand in subcommands.items():
                 try:
                     argparser = argparse_group.add_parser(
                         subcommand.name,
@@ -54,10 +56,41 @@ class Builder:
                             f'with {subcommand.name}'
                         )
                     last_default = subcommand.name
-                if subcommand.subparsers:
-                    cls._build_subparsers(argparser, subcommand)
+                # always recurse, inherited subcommands count too
+                cls._build_subparsers(argparser, subcommand)
             if last_default:
                 base_parser.set_default_subparser(last_default)
+
+    @classmethod
+    def _collect_subcommands(cls, parser_data: ParserConfig) -> dict[str, ParserConfig]:
+        # own subcommands first, then those of inherited sigils (recursively).
+        # on a name clash the first one wins, ScriptLoader._find_owner mirrors this
+        merged = dict(parser_data.subparsers)
+        for _, lib in parser_data.inherited:
+            for name, sub in cls._collect_subcommands(lib).items():
+                if name in merged:
+                    _logger.warning(
+                        f"inherited subcommand '{name}' clashes with an existing "
+                        f"subcommand of '{parser_data.name}', ignoring"
+                    )
+                else:
+                    merged[name] = sub
+        return merged
+
+    @classmethod
+    def build_parent(cls, root_data: ParserConfig) -> LibArgParser:
+        # arguments only: this is what gets passed as argparse `parents`.
+        # subcommands are merged into the inheriting command by
+        # _build_subparsers, copying the subparsers action through `parents`
+        # would shadow the inheriting command's own subcommands
+        parent = LibArgParser(
+            root_data.name,
+            parents=root_data.parents,
+            **root_data.parser_kwargs,
+        )
+        for arg in root_data.args or []:
+            cls.attach_argument(parent, arg)
+        return parent
 
     @classmethod
     def attach_argument(

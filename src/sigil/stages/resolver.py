@@ -52,12 +52,16 @@ class Resolver:
     def _attach_dependencies(
         cls,
         config_item: ParserConfig,
-        dependencies: dict[str, LibArgParser]
+        dependencies: dict[str, tuple[ParserConfig, LibArgParser, str]]
     ):
         # attach live dependencies for builder
         for name in config_item.inherit:
             if name in dependencies:
-                config_item.parents.append(dependencies[name])
+                dep = dependencies[name]
+                # scripts are *not* merged into this config_item;
+                # the script loader walks dep's own tree using dep's own root
+                config_item.inherited.append((dep[2], dep[0]))
+                config_item.parents.append(dep[1])
             else:
                 _logger.warning(
                     'inherited parser %s was not found, ignoring.',

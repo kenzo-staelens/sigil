@@ -14,12 +14,11 @@ def test_script_loader_get_scripts(resolved_config):
     # we need to pass as dict for recursive lookup
     data = {"root": resolved_config}
     scripts = ScriptLoader(
-        None, None, FilesystemScriptSource
+        None, FilesystemScriptSource
     ).get_scripts(args, "root", parser, data)
-    # scripts = ScriptLoader.get_scripts(args, "root", parser, data)
 
     # The leaf script should be found
-    assert "leaf_script" in scripts
+    assert (None, "scripts", "leaf_script") in scripts
     assert len(scripts) == 2
 
 
@@ -35,7 +34,7 @@ def test_script_loader_import_module(tmp_path):
         "    print('Hello')\n"
     )
 
-    loader = ScriptLoader(None, None, FilesystemScriptSource)
+    loader = ScriptLoader(None, FilesystemScriptSource)
     module = loader.script_source.import_module(tmp_path, "scripts", "my_script")
     assert hasattr(module, "run")
     assert module is not None
@@ -45,7 +44,7 @@ def test_script_loader_import_module(tmp_path):
 def test_script_loader_import_module_mock(mock_importlib, tmp_path):
     """Test import_module with mocked importlib to avoid actual file I/O."""
     # We'll just verify it builds the correct path and calls spec_from_file_location
-    loader = ScriptLoader(None, None, FilesystemScriptSource)
+    loader = ScriptLoader(None, FilesystemScriptSource)
     # We need to mock the spec and loader
     mock_spec = MagicMock()
     mock_importlib.spec_from_file_location.return_value = mock_spec
@@ -55,7 +54,8 @@ def test_script_loader_import_module_mock(mock_importlib, tmp_path):
     loader.script_source.import_module(tmp_path, "scripts", "my_script")
 
     mock_importlib.spec_from_file_location.assert_called_once_with(
-        "scripts.my_script", str(tmp_path / "scripts" / "my_script.py")
+        f"{tmp_path.name}.scripts.my_script",
+        str(tmp_path / "scripts" / "my_script.py"),
     )
     mock_importlib.module_from_spec.assert_called_once_with(mock_spec)
     mock_spec.loader.exec_module.assert_called_once_with(mock_module)

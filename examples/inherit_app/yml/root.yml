@@ -11,10 +11,6 @@ calc:
   help: "simple calculator example"
   inherit:
     - inherit_lib
-  args:
-    - name: ["-v", "--verbose"]
-      action: store_true
-      help: "enable verbose mode"
 
 calc_add:
   name: add

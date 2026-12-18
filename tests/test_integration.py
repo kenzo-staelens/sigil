@@ -128,7 +128,7 @@ def test_script_loader_no_subcommand(capsys):
     # get_scripts will print help and sys.exit
     with pytest.raises(SystemExit):
         ScriptLoader(
-            None, None, FilesystemScriptSource
+            None, FilesystemScriptSource
         ).get_scripts(args, "root", parser, data)
     captured = capsys.readouterr()
     assert "usage:" in captured.out or "usage:" in captured.err
