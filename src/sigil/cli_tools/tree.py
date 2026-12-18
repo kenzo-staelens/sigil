@@ -36,10 +36,13 @@ def parser_tree(
 
 def display_project(projectroot, datasource_name='YmlSource'):
     datasource = get_datasource(datasource_name)
-    raw = Parser(datasource).load(projectroot)
-    resolved = Resolver.resolve_inheritance(raw)
-    parser = Builder.build(resolved)
-    print(parser_tree(parser))
+    parser = Parser(datasource)
+    raw = parser.load(projectroot)
+    # inherited subcommands are part of the tree
+    depends = parser.get_dependencies(projectroot)
+    dependencies = Resolver.load_dependencies(depends, datasource) if depends else {}
+    resolved = Resolver.resolve_inheritance(raw, dependencies)
+    print(parser_tree(Builder.build(resolved)))
 
 
 @registers('tree', 'display the command structure of a sigil.')

@@ -1,3 +1,4 @@
+import contextlib
 import logging
 import sys
 from argparse import Namespace
@@ -110,7 +111,9 @@ class ScriptLoader:
             chosen = self._get_next_parser_name(args, target, node)
             if chosen is None:
                 # if subcommands exist but no subcommand is used print help instead
-                root_parser.parse_args(sys.argv[1:] + ['--help'])
+                with contextlib.suppress(SystemExit):
+                    # we're running our own exit code
+                    root_parser.parse_args(sys.argv[1:] + ['--help'])
                 sys.exit(ExitCodes.BAD_COMMAND.value)  # nothing to do here
             owner = self._find_owner(node, chosen)
 

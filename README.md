@@ -47,6 +47,8 @@ ecosystem and plugins.
 
 ## Quick Start
 
+> Full documentation: [sigil-cli.readthedocs.io](https://sigil-cli.readthedocs.io/en/latest/)
+
 ### Install
 
 ```bash
@@ -386,11 +388,15 @@ Then run your script and hit <kbd>Tab</kbd> - subcommands and flags will complet
 Sigil uses YAML by default, but you can supply any datasource whose output can be converted into `ParserConfig`:
 
 ```python
-from sigil import run_from_config
+from sigil import DataSource, run_from_config
 from pathlib import Path
 
 # Use JSON instead:
-class JsonReader:
+class JsonReader(DataSource):
+    def read(self, root_path: Path, filename: str) -> dict:
+        # read one file and return its parsed contents
+        ...
+
     def read_manifest(self, root_path: Path, target: str) -> list | None:
         # read target paths for loading configuration
         ...

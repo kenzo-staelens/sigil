@@ -32,6 +32,7 @@ dependencies = [
 [project.optional-dependencies]
 completion = ["argcomplete>=3.0"]
 dev = ["pytest", "pytest-cov", "ruff"]
+docs = ["sphinx>=8", "sphinx-rtd-theme", "myst-parser"]
 # yaml = ["pyyaml>=6.0"]  # planned default for PEP 771
 
 [project.urls]

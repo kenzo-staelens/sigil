@@ -79,3 +79,32 @@ def test_parser_tree_empty_parser():
     tree = parser_tree(parser)
     # Only the root line should be present (no subcommands)
     assert tree == "empty\n"
+
+
+def test_display_project_includes_inherited_subcommands(
+    tmp_path: Path,
+    home: Path,
+    capsys: pytest.CaptureFixture,
+) -> None:
+    from sigil import Registry
+    lib = tmp_path / "lib"
+    lib.mkdir()
+    (lib / "manifest.yml").write_text("include:\n  - root.yml\n")
+    (lib / "root.yml").write_text(
+        "root:\n  name: lib\n  add_help: false\n"
+        "doctor:\n  name: doctor\n  parent: root\n"
+    )
+    Registry().write_registry("lib", lib)
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "manifest.yml").write_text("depends:\n  - lib\ninclude:\n  - root.yml\n")
+    (app / "root.yml").write_text(
+        "root:\n  name: app\n  inherit:\n    - lib\n"
+        "own:\n  name: own\n  parent: root\n"
+    )
+
+    display_project(app)
+
+    out = capsys.readouterr().out
+    assert "own" in out
+    assert "doctor" in out  # from the inherited sigil

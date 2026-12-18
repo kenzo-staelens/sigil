@@ -119,6 +119,9 @@ def _validate_project(
 
     if not (projectpath/manifest_filename).exists():
         _logger.error('missing manifest, aborting.')
+        # we don't actually need to exit because
+        # this tool catches systemexit
+        # but better to be consistent anyway
         sys.exit(ExitCodes.MISSING_MANIFEST.value)
 
     datasource = get_datasource(datasource_name)
