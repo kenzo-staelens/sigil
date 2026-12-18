@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/command.schema.json
+
+tools:
+  name: tools
+  parent: root
+  help: own subcommand (hash) plus everything from inherit_lib
+  script: tools
+  inherit:  # names listed in the manifest's depends
+    - inherit_lib
+
+tools_hash:
+  name: hash
+  parent: tools
+  help: sha256 of a text
+  script: tools_hash
+  args:
+    - name: text
+      help: text to hash

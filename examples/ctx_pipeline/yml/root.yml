@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/command.schema.json
+root:
+  name: ctx_pipeline
+  description: root -> build -> release, each script enriches args/ctx for the next.
+  known_args: true  # parse_known_args: unknown flags end up in ctx['other_args']
+  script: root
+  script_dir: scripts
+  args:
+    - name: --name
+      default: My App
+      help: project name

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/manifest.v2.schema.json
+manifest_version: v2
+name: greeter
+description: "A small greeter: positional with default, flags and parser kwargs."
+version: "1.0.0"
+author: "Sigil"
+license: MIT
+include:
+  - yml/*.yml

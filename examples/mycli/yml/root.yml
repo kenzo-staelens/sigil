@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/command.schema.json
 root:
   name: mycli
-  script_dir: scripts
+  description: Calculator and file tools.
+  script_dir: scripts  # every script below is looked up here

@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/command.schema.json
+
+sub_b:
+  name: sub_b
+  help: switches the script dir for itself and its subcommands
+  script: sub_b
+  script_dir: more_scripts
+  parent: root
+
+sub_b_deep:
+  name: deep
+  help: no script_dir of its own, follows sub_b
+  script: deep
+  parent: sub_b

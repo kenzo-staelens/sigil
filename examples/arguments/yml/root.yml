@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/command.schema.json
+root:
+  name: arguments
+  description: Tour of argument kinds.
+  script_dir: scripts
+  args:
+    - name: [-q, --quiet]
+      action: store_true
+      help: only print results

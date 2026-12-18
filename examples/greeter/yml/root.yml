@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/command.schema.json
+root:
+  name: greeter
+  # parser kwargs (description, epilog, ...) go straight to argparse
+  description: Say hello.
+  epilog: "try: ./main.py Ada --shout -v"
+  script: root
+  script_dir: scripts
+  args:
+    - name: name
+      nargs: "?"
+      default: World
+      help: who to greet
+    - name: --shout
+      action: store_true
+      help: SHOUT THE GREETING
+    - name: [--verbose, -v]
+      action: store_true
+      help: also print what was greeted

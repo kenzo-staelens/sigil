@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/command.schema.json
+
+legacy:
+  name: legacy
+  parent: root
+  load: false  # detached from the command tree, children are ignored too
+  help: never shown

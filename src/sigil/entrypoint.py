@@ -1,10 +1,9 @@
-import sys
 from logging import Logger
 from pathlib import Path
 from typing import Any
 
 from .datasource import DataSource, JSONSource
-from .models import ExitCodes, LibArgParser, ParserConfig
+from .models import LibArgParser, ParserConfig
 from .script_sources import FilesystemScriptSource, ScriptSource
 from .stages import Builder, Parser, Registry, Resolver, ScriptLoader
 
@@ -56,27 +55,8 @@ def load_from_config(
     Registry().write_registry(raw_data['root'].name,config_root)
     depends = parser.get_dependencies(config_root, manifest_target)
     # NOTE: dependency parsers are *not* cached during a run
-    dependency_parsers = _handle_dependencies(depends, datasource)
+    dependency_parsers = Resolver.load_dependencies(depends, datasource)
     resolved = Resolver.resolve_inheritance(raw_data, dependency_parsers)
     # parser beyond here is an argparser
     parser = Builder.build(resolved)
     return resolved, parser
-
-def _handle_dependencies(
-        depends: dict[str, type[DataSource] | None],
-        default_datasource: DataSource | type[DataSource],
-    ) -> dict[str, LibArgParser]:
-    registry = Registry().read_registry()
-    for dep in depends:
-        if dep not in registry:
-            logger.critical('could not resolve dependency %s', dep)
-            sys.exit(ExitCodes.MISSING_DEPENDENCY.value)
-    dependency_parsers = {}
-    for dep, dep_datasource in depends.items():
-        datasource = dep_datasource or default_datasource
-        # args-only parser as argparse parent (see Builder.build_parent)
-        resolved, _ = load_from_config(registry[dep], datasource)
-        dependency_parsers[dep] = (
-            resolved, Builder.build_parent(resolved), registry[dep]
-        )
-    return dependency_parsers

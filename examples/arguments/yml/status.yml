@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/command.schema.json
+
+status:
+  name: status
+  parent: root
+  default: true  # runs when no subcommand is given
+  help: show a status line
+  script: status

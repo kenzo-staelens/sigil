@@ -3,14 +3,3 @@ root:
   name: multi_script_dir
   script: root
   script_dir: scripts
-
-sub_a:
-  name: sub_a
-  script: sub_a  # defaults to script dir of root
-  parent: root
-
-sub_b:
-  name: sub_b
-  script: sub_b
-  script_dir: more_scripts  # sets new script dir for self and subcommands
-  parent: root

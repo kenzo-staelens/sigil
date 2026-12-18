@@ -1,14 +1,35 @@
 # Changelog
 
-## [1.7.0] - 21/10/2026
+## [1.7.0] - 18/12/2026
 
 ### Added
 
 - Added support for argparse-style parent parsers
 - Added a registry to resolve argparse-style parent parsers to sigils
-- Added a command to manually link commands to the registry
+- Added a command (`sigil link`) to manually link commands to the registry
 - Added proper exit codes
 - Added v2 manifest schema
+- Added `depends` to the manifest, with an optional long form to read a dependency with another datasource
+- Added script routing for inherited sigils
+- Added merging of inherited and own subcommands, a command can now inherit a sigil with
+  subcommands and define subcommands of its own
+- Added `script_dir` on any command (not only root), subcommands follow the closest ancestor
+- Added `sigil validate` support for dependencies and per-command `script_dir`
+- Added more examples with an index, covered by `tests/test_examples.py`
+- Added ruff pre-commit hook
+
+### Changed
+
+- Script modules are now named `<sigil dir>.<script dir>.<script>` (was `<script dir>.<script>`)
+  so that scripts of different sigils don't overwrite each other
+- `ScriptLoader` no longer takes a `script_dir` (`ScriptLoader(config_root, script_source)`),
+  and `get_scripts` returns `(config_root, script_dir, script)` tuples
+  (update if you call these in custom code)
+- `DataSource.read` is now abstract, custom datasources must implement it
+- Exit codes:
+  - an unknown datasource now exits with `MISSING_DATASOURCE` (2, was 1) and
+  - `sigil init` on an existing target exits with `NAME_EXISTS` (7, was 0)
+  - `sigil validate` reports an unregistered dependency as an error (exit code 2)
 
 ## [1.6.0] - 21/10/2026
 

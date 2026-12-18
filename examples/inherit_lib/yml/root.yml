@@ -1,21 +1,13 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/command.schema.json
 root:
   name: inherit_lib
-  # argparse rule: a parent parser must not add -h/--help itself
-  add_help: false
+  add_help: false  # argparse rule: a parent parser must not add -h/--help itself
+  script: root
+  script_dir: scripts
   args:
-    - name:
-        - --verbose
-        - -v
+    - name: [--verbose, -v]
       action: store_true
       help: increase verbosity
     - name: --config
       default: config.toml
       help: path to a config file
-
-test:
-  name: test
-  parent: root
-
-test_2:
-  name: test2
-  parent: test

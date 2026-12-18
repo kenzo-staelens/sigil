@@ -1,10 +1,9 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/manifest.v2.schema.json
 manifest_version: v2
 name: multi_script_dir
-description: ""
+description: "script_dir can be switched per command; subcommands follow their parent."
 version: "1.0.0"
-author: ""
-license:
+author: "Sigil"
+license: MIT
 include:
-  - yml/root.yml
-depends: []
+  - yml/*.yml

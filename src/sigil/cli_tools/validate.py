@@ -4,7 +4,7 @@ import logging
 import sys
 from pathlib import Path
 
-from sigil import Builder, Parser, Resolver
+from sigil import Builder, Parser, Registry, Resolver
 from sigil.models import ExitCodes
 
 from .util import get_datasource, registers
@@ -44,6 +44,71 @@ def capture_package_warnings(package_name):
 _logger = logging.getLogger(__name__)
 
 
+def _effective_script_dir(raw, c_id):
+    # closest script_dir on the command or its ancestors, like ScriptLoader does
+    seen = set()
+    while c_id in raw and c_id not in seen:
+        seen.add(c_id)
+        if raw[c_id].script_dir:
+            return raw[c_id].script_dir
+        c_id = raw[c_id].parent
+    # orphans are reported elsewhere, don't also report their scripts as unfindable
+    return raw['root'].script_dir
+
+
+def _load_dependencies(datasource, projectroot, manifest_filename):
+    # dependencies (see `depends`) must be resolved or inherited commands are
+    # silently dropped from the tree
+    depends = Parser(datasource).get_dependencies(projectroot, manifest_filename)
+    if not depends:
+        return {}
+    registry = Registry().read_registry()
+    missing = [dep for dep in depends if dep not in registry]
+    for dep in missing:
+        _logger.error(
+            f'could not resolve dependency {dep}, is it in the registry? '
+            '(see `sigil link`)'
+        )
+    if missing:
+        sys.exit(ExitCodes.MISSING_DEPENDENCY.value)
+    return Resolver.load_dependencies(depends, datasource)
+
+
+def _check_script_dirs(raw, projectpath):
+    # script_dir may be set on any command, children follow their closest ancestor
+    for c_id, command_def in raw.items():
+        if not command_def.script_dir:
+            continue
+        if (projectpath/command_def.script_dir).is_dir():
+            continue
+        if c_id == 'root':
+            _logger.warning('script_dir may be missing or unreachable')
+        else:
+            _logger.warning(
+                f'script_dir "{command_def.script_dir}" of command "{c_id}" '
+                'may be missing or unreachable'
+            )
+
+
+def _check_commands(raw, projectpath):
+    for c_id, command_def in raw.items():
+        if not command_def.help and c_id != 'root':
+            _logger.warning(f'command {c_id} may be missing help text')
+        if not command_def.script:
+            continue
+        script_dir = _effective_script_dir(raw, c_id)
+        if not script_dir:
+            _logger.warning(f'script defined on "{c_id}" but no script dir defined')
+        elif (
+            (projectpath/script_dir).is_dir()  # a missing dir is already warned about
+            and not (projectpath/script_dir/f'{command_def.script}.py').exists()
+        ):
+            _logger.warning(
+                f'script "{command_def.script}" defined on '
+                f'command "{c_id}" not found'
+            )
+
+
 # actual validation logging
 def _validate_project(
     projectroot,
@@ -64,29 +129,13 @@ def _validate_project(
         _logger.error('missing required root command')
         sys.exit(ExitCodes.MISSING_ROOT.value)
 
-    resolved = Resolver.resolve_inheritance(raw) #alerts basic structural errors for us
+    dependency_parsers = _load_dependencies(datasource, projectroot, manifest_filename)
+    # alerts basic structural errors for us
+    resolved = Resolver.resolve_inheritance(raw, dependency_parsers)
     Builder.build(resolved)  # catches the case for "only one default subcommand"
 
-    script_root = None
-    if not raw['root'].script_dir or not (projectpath/raw['root'].script_dir).exists():
-        _logger.warning('script_dir may be missing or unreachable')
-    else:
-        script_root = projectpath/raw['root'].script_dir
-
-    for c_id, command_def in raw.items():
-        if not command_def.help and c_id != 'root':
-            _logger.warning(f'command {c_id} may be missing help text')
-        if command_def.script:
-            if script_root:
-                if not (
-                    script_root/f'{command_def.script}.py'
-                ).exists():
-                    _logger.warning(
-                        f'script "{command_def.script}" defined on '
-                        f'command "{c_id}" not found'
-                    )
-            else:
-                _logger.warning(f'script defined on "{c_id}" but no script dir defined')
+    _check_script_dirs(raw, projectpath)
+    _check_commands(raw, projectpath)
 
 # exit code wrapper
 # validation partially happens deep in the guts of sigil,

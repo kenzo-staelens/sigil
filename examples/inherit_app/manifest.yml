@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/manifest.v2.schema.json
 manifest_version: v2
 name: inherit_app
-description: "Inherits the arguments of inherit_lib (argparse parents)."
+description: "Inherits inherit_lib: its arguments, subcommands and scripts."
 version: "1.0.0"
 author: "Sigil"
 license: MIT
-# sigils that must be in the registry (see `sigil link`)
+# sigils that must be in the registry, run: sigil link examples/inherit_lib
 depends:
   - inherit_lib
 include:
-  - yml/root.yml
+  - yml/*.yml

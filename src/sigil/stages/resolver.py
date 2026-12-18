@@ -1,6 +1,7 @@
 import logging
 import sys
 
+from sigil.datasource import DataSource
 from sigil.models import ExitCodes, LibArgParser, ParserConfig
 
 _logger = logging.getLogger(__name__)
@@ -101,3 +102,28 @@ class Resolver:
             # such that it's children don't cause warnings
         resolved[internal_id] = config_item
         return changed
+
+    @staticmethod
+    def load_dependencies(
+        depends: dict[str, type[DataSource] | None],
+        default_datasource: DataSource | type[DataSource],
+    ) -> dict[str, tuple]:
+        # deferred imports: entrypoint/builder/registry import this module
+        from sigil.entrypoint import load_from_config
+        from sigil.stages.builder import Builder
+        from sigil.stages.registry import Registry
+
+        registry = Registry().read_registry()
+        for dep in depends:
+            if dep not in registry:
+                _logger.critical('could not resolve dependency %s', dep)
+                sys.exit(ExitCodes.MISSING_DEPENDENCY.value)
+        dependency_parsers = {}
+        for dep, dep_datasource in depends.items():
+            datasource = dep_datasource or default_datasource
+            # args-only parser as argparse parent (see Builder.build_parent)
+            resolved, _ = load_from_config(registry[dep], datasource)
+            dependency_parsers[dep] = (
+                resolved, Builder.build_parent(resolved), registry[dep]
+            )
+        return dependency_parsers

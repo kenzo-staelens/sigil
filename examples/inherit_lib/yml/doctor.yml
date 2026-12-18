@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/command.schema.json
+
+doctor:
+  name: doctor
+  parent: root
+  help: check the setup
+  script: doctor
+
+doctor_fix:
+  name: fix
+  parent: doctor
+  help: fix what doctor found
+  script: doctor_fix

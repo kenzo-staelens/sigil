@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/manifest.v2.schema.json
+manifest_version: v2
+name: ctx_pipeline
+description: "Scripts share state through args and ctx; unknown flags land in ctx['other_args']."
+version: "1.0.0"
+author: "Sigil"
+license: MIT
+include:
+  - yml/*.yml

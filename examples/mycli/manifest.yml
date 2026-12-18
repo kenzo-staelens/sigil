@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/manifest.v2.schema.json
 manifest_version: v2
 name: mycli
-description: "An example with subcommands."
+description: "Subcommands, nested subcommands and a script that runs before its subcommand."
 version: "1.0.0"
 author: "Sigil"
 license: MIT

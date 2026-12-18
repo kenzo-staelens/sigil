@@ -44,7 +44,7 @@ class JSONSource(DataSource):
             )
             raw_manifest = {'include': raw_manifest}
         res_manifest = []
-        for line in raw_manifest:
+        for line in raw_manifest.get('include', []):
             res_manifest = itertools.chain(
                 res_manifest,
                 expandpath(root_path, Path(line))

@@ -1,13 +1,11 @@
 import argparse
-import sys
 from pathlib import Path
 from typing import Any
 
 
 def run(args: argparse.Namespace, ctx: dict[str, Any]) -> None:
+    # runs BEFORE the list/count subcommand scripts: a good place for shared checks
     directory = Path(args.directory)
-    if not directory.exists():
-        print(f"Directory {directory} does not exist")
-        sys.exit()
-    print(f"Operating on: {directory}")
-    # The subcommand will be invoked after this, so this script runs first
+    if not directory.is_dir():
+        raise SystemExit(f'{directory} is not a directory')  # exit code 1
+    print(f'Operating on: {directory}')

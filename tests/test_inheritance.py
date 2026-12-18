@@ -118,3 +118,16 @@ def test_inherit_pulls_dependency_args_into_subcommand(tmp_path, lib):
     ns = parser.parse_args(['sub', '--verbose', '--own', 'y'])
     assert ns.verbose is True  # inherited from lib, on the subcommand
     assert ns.own == 'y'
+
+
+def test_long_form_depends_selects_datasource(tmp_path, lib):
+    app = _make_sigil(
+        tmp_path / 'app',
+        {'name': 'app', 'inherit': ['lib']},
+        depends=[{'name': 'lib', 'datasource': 'YmlSource'}],
+    )
+
+    resolved, parser = load_from_config(app, YmlSource)
+
+    assert len(resolved.parents) == 1
+    assert parser.parse_args(['--verbose']).verbose is True

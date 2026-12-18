@@ -270,3 +270,144 @@ bar:
         validate_project(project_root)
 
     assert 'last default bar overridden with foo' in caplog.text
+
+
+def _project(root: Path, files: dict[str, str]) -> Path:
+    root.mkdir()
+    for name, content in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+    return root
+
+
+def test_validate_project_per_command_script_dir(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """script_dir on a command applies to it and its subcommands."""
+    project_root = _project(tmp_path / "mycli", {
+        "manifest.yml": "include:\n    - root.yml\n",
+        "root.yml": """
+root:
+  name: mycli
+  script_dir: scripts
+sub:
+  name: sub
+  parent: root
+  help: sub
+  script: sub
+  script_dir: more
+deep:
+  name: deep
+  parent: sub
+  help: deep
+  script: deep
+""",
+        "scripts/.keep": "",
+        "more/sub.py": "",
+        "more/deep.py": "",
+    })
+
+    with caplog.at_level(logging.WARNING):
+        validate_project(project_root)
+
+    assert not caplog.records
+
+
+def test_validate_project_missing_per_command_script_dir(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    project_root = _project(tmp_path / "mycli", {
+        "manifest.yml": "include:\n    - root.yml\n",
+        "root.yml": """
+root:
+  name: mycli
+  script_dir: scripts
+sub:
+  name: sub
+  parent: root
+  help: sub
+  script: sub
+  script_dir: nowhere
+""",
+        "scripts/.keep": "",
+    })
+
+    with caplog.at_level(logging.WARNING):
+        with pytest.raises(SystemExit):
+            validate_project(project_root)
+
+    assert 'script_dir "nowhere" of command "sub" may be missing' in caplog.text
+
+
+def test_validate_project_resolves_dependencies(
+    tmp_path: Path,
+    home: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """inherited sigils are loaded: no 'not found' warning, no silent drop."""
+    from sigil import Registry
+    lib = _project(tmp_path / "lib", {
+        "manifest.yml": "include:\n    - root.yml\n",
+        "root.yml": "root:\n  name: lib\n  add_help: false\n",
+    })
+    Registry().write_registry("lib", lib)
+    project_root = _project(tmp_path / "mycli", {
+        "manifest.yml": "depends:\n    - lib\ninclude:\n    - root.yml\n",
+        "root.yml": "root:\n  name: mycli\n  inherit:\n    - lib\n",
+    })
+
+    with caplog.at_level(logging.WARNING):
+        validate_project(project_root)
+
+    assert not caplog.records
+
+
+def test_validate_project_unregistered_dependency(
+    tmp_path: Path,
+    home: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    project_root = _project(tmp_path / "mycli", {
+        "manifest.yml": "depends:\n    - ghost\ninclude:\n    - root.yml\n",
+        "root.yml": "root:\n  name: mycli\n",
+    })
+
+    with caplog.at_level(logging.ERROR):
+        with pytest.raises(SystemExit) as exc_info:
+            validate_project(project_root)
+
+    assert exc_info.value.code == 2
+    assert "could not resolve dependency ghost" in caplog.text
+
+
+def test_validate_project_flags_inherited_subcommand_clash(
+    tmp_path: Path,
+    home: Path,
+    capsys: pytest.CaptureFixture,
+) -> None:
+    """a clash is a warning (exit 1), never a hard error."""
+    from sigil import Registry
+    lib = _project(tmp_path / "lib", {
+        "manifest.yml": "include:\n    - root.yml\n",
+        "root.yml": (
+            "root:\n  name: lib\n  add_help: false\n"
+            "calc:\n  name: calc\n  help: lib calc\n  parent: root\n"
+        ),
+    })
+    Registry().write_registry("lib", lib)
+    project_root = _project(tmp_path / "mycli", {
+        "manifest.yml": "depends:\n    - lib\ninclude:\n    - root.yml\n",
+        "root.yml": (
+            "root:\n  name: mycli\n  inherit:\n    - lib\n"
+            "calc:\n  name: calc\n  help: own calc\n  parent: root\n"
+        ),
+    })
+
+    with pytest.raises(SystemExit) as exc_info:
+        validate_project(project_root)
+
+    assert exc_info.value.code == 1
+    assert "inherited subcommand 'calc' clashes" in capsys.readouterr().err

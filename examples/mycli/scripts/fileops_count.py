@@ -4,9 +4,7 @@ from typing import Any
 
 
 def run(args: argparse.Namespace, ctx: dict[str, Any]) -> None:
-    directory = Path(args.directory)
-    files = directory.iterdir()
+    files = (f for f in Path(args.directory).iterdir() if f.is_file())
     if args.extension:
         files = (f for f in files if f.suffix == args.extension)
-    count = sum(1 for _ in files)
-    print(f"Count: {count}")
+    print(f'Count: {sum(1 for _ in files)}')

@@ -28,9 +28,24 @@
           "default": "argument"
         }
       },
-      "required": [
-        "name"
-      ],
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "group",
+              "mutex"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "else": {
+        "required": [
+          "name"
+        ]
+      },
       "oneOf": [
         {
           "properties": {

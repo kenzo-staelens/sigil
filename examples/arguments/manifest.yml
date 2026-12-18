@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/manifest.v2.schema.json
+manifest_version: v2
+name: arguments
+description: "A tour of argument kinds, groups, defaults and disabled commands."
+version: "1.0.0"
+author: "Sigil"
+license: MIT
+include:
+  - yml/*.yml

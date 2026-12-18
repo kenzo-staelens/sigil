@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/command.schema.json
+
+build:
+  name: build
+  parent: root
+  help: build the artifact
+  script: build
+  args:
+    - name: --clean
+      action: store_true
+      help: pretend to clean first
+
+release:
+  name: release
+  parent: build
+  help: release the artifact
+  script: release
+  args:
+    - name: --tag
+      default: v1
+      help: release tag

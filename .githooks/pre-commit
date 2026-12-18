@@ -3,6 +3,14 @@
 
 echo "Pre-Commit hook running tests..."
 
+ruff check .
+
+if [ $? -ne 0 ]; then
+  echo "Ruff check failed. Commit aborted."
+  echo "(Use 'git commit --no-verify' to bypass, but please don't.)"
+  exit 1
+fi
+
 pytest tests
 
 # Capture the exit code
@@ -11,6 +19,7 @@ if [ $? -ne 0 ]; then
   echo "(Use 'git commit --no-verify' to bypass, but please don't.)"
   exit 1
 fi
+
 
 echo "Tests passed."
 exit 0

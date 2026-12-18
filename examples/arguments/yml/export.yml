@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kenzo-staelens/sigil/refs/heads/main/schemas/command.schema.json
+
+export:
+  name: export
+  parent: root
+  help: export sources
+  script: export
+  # not used at runtime: collected by `sigil requirements`
+  requirements:
+    - "tabulate>=0.9"
+  args:
+    - name: sources
+      nargs: "+"
+      help: one or more sources
+    - name: --retries
+      type: int  # builtin types only
+      default: 3
+    - name: --ratio
+      type: float
+      default: 0.5
+    - name: --level
+      choices: [low, high]
+      default: low
+    - name: --tag
+      action: append  # --tag a --tag b
+      help: may be repeated
+    - kind: group  # a titled section in --help
+      title: output options
+      args:
+        - name: --out
+          default: "-"
+          help: output file
+    - kind: mutex  # at most one of these
+      args:
+        - name: --json
+          action: store_true
+        - name: --csv
+          action: store_true
