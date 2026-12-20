@@ -17,7 +17,6 @@ It plays nicely with `argcomplete` out of the box.
 <div align="center">
   <sub>in production since April 2026</sub>
 </div>
-
 ---
 
 ## Features
