@@ -1,4 +1,5 @@
 import argparse
+from importlib.metadata import entry_points
 
 try:
     import argcomplete
@@ -21,6 +22,8 @@ def main():
         help='datasource for sigil tools, default to YmlSource or JSONSource'
     )
     sub = parser.add_subparsers(title="subcommands", dest='command')
+    for ep in entry_points(group='sigil.tools'):
+        ep.load()  # importing registers the commands
     for fn in REGISTER_CALLABLES:
         fn(sub)
     if USE_ARGCOMPLETE:

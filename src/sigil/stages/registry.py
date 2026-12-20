@@ -40,3 +40,9 @@ class Registry:
         with open(self.registry_path, 'a+') as f:
             f.write(f'{name}:{path}\n')
             logger.info('added %s:%s to registry', name, path)
+
+    def remove_registry(self, name: str) -> bool:
+        lines = self.registry_path.read_text().splitlines()
+        kept = [line for line in lines if line.split(':', maxsplit=1)[0] != name]
+        self.registry_path.write_text(''.join(f'{line}\n' for line in kept))
+        return len(kept) != len(lines)

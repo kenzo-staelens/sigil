@@ -1,11 +1,11 @@
 # Changelog
 
-## [1.7.0] - 18/12/2026
+## [1.7.0] - 20/12/2026
 
 ### Added
 
 - Added support for argparse-style parent parsers and related sigil registry
-- Added a command (`sigil link`) to manually link commands to the registry
+- Added a command (`sigil link`, `sigil unlink`) to manually (un)link commands to the registry
 - Added v2 manifest schema
 - Added `depends` to the manifest, with an optional long form to read a dependency with another datasource
 - Added script routing for inherited sigils

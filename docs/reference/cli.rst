@@ -31,4 +31,9 @@ PyYAML is available, otherwise ``JSONSource``. Place it *before* the command.
 ``sigil link [PATH]``
    Add the sigil at ``PATH`` to ``~/.sigil/registry`` under its root command name.
 
+``sigil unlink NAME``
+   Remove ``NAME`` (a root command name) from ``~/.sigil/registry``. Only the
+   entry is removed, the sigil's files are left alone. Exits ``1`` if ``NAME``
+   is not in the registry.
+
 ``PATH`` defaults to ``.``.

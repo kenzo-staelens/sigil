@@ -359,6 +359,7 @@ See `examples/inherit_lib` and `examples/inherit_app`.
 | `sigil tree [project_path, default '.']` | Print the command structure of a sigil. |
 | `sigil requirements [project_path, default '.']` | Generate a requirements.txt file from active subcommands in the sigil. |
 | `sigil link [project_path, default '.']` | Add a sigil to the registry. |
+| `sigil unlink <name>` | Remove a sigil from the registry. Only the registry entry is removed, the sigil's files are left alone. |
 
 > [!NOTE]
 > Your generated CLI (the one you build with Sigil) is completely separate from the `sigil` management

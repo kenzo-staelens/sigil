@@ -13,7 +13,18 @@ def test_cli_util(
     parser.add_argument('--version', action='version', version='Sigil x.x.x')
     sub = parser.add_subparsers(title="subcommands", dest='command')
 
-    assert len(REGISTER_CALLABLES) == 5
+    expect_callables = {
+        'add_sigil_init',
+        'add_sigil_tree',
+        'add_sigil_requirements',
+        'add_sigil_validate',
+        'add_sigil_unlink',
+        'add_sigil_link',
+    }
+
+    found_callables ={x.__name__ for x in REGISTER_CALLABLES}
+    # find all callables, ignore plugged from other modules
+    assert (found_callables&expect_callables) == expect_callables
     for fn in REGISTER_CALLABLES:
         fn(sub)
 

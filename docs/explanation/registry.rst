@@ -25,7 +25,7 @@ Conflicts
 
 The key is the *root command name*. Two checkouts with the same root name
 collide: the first registered wins and later ones are logged and skipped. To
-replace an entry, edit the file; there is no ``unlink`` command yet.
+replace an entry, run ``sigil unlink <name>`` and then ``sigil link <path>``.
 
 Scope
 -----

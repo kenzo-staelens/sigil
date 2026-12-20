@@ -15,7 +15,7 @@ def link_registry_item(projectroot, datasource_name='YmlSource'):
     Registry().write_registry(raw['root'].name, resolved_path)
 
 @registers('link', 'manually add a sigil to the registry.')
-def add_sigil_requirements(command: argparse.ArgumentParser):
+def add_sigil_link(command: argparse.ArgumentParser):
     command.add_argument(
         'path',
         help="target project, default '.'",

@@ -11,7 +11,8 @@ Exit codes
      - Meaning
    * - 1
      - ``FILE_NOT_FOUND``
-     - A referenced file was not found.
+     - A referenced file was not found, or ``sigil unlink`` got a name that is
+       not in the registry.
    * - 2
      - ``MISSING_DATASOURCE``
      - The datasource name is unknown.
