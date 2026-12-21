@@ -1,7 +1,7 @@
 from sigil.models import Argument, ArgumentGroup, LibArgParser, ParserConfig
 
 try:
-    import argcomplete
+    import argcomplete  # type: ignore
     USE_ARGCOMPLETE = True
 except Exception:
     USE_ARGCOMPLETE=False
@@ -145,6 +145,6 @@ class Builder:
 
         cls._build_subparsers(root_parser, root_data)
         if USE_ARGCOMPLETE:
-            argcomplete.autocomplete(root_parser)
+            argcomplete.autocomplete(root_parser)  # type: ignore
 
         return root_parser

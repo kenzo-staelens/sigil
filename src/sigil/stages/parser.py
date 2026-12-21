@@ -11,7 +11,7 @@ _logger = logging.getLogger(__name__)
 # This class converts raw data to dataclasses
 # it takes a datasource class to interface with any desired IO
 class Parser:
-    def __init__(self, datasource: DataSource | type[DataSource]):
+    def __init__(self, datasource: DataSource | type[DataSource]): # type: ignore
         # NOTE: allows accepting datasource classes
         # but leaves option open for user-instantiated objects
         if isinstance(datasource, type):
@@ -84,7 +84,7 @@ class Parser:
         self,
         config_root: str | Path,
         manifest_file: str = 'manifest.yml',
-    ) -> dict[str, type[DataSource]]:
+    ) -> dict[str, type[DataSource] | None]:
         config_root_path = Path(config_root)
 
         manifest = self.datasource.read(config_root_path, manifest_file)
@@ -166,7 +166,7 @@ class Parser:
                     _logger.error(f'invalid argument definition,\n{arg}\nskipping')
             command_def['args'] = build_args
 
-    def get_datasource(self, name: str) -> type[DataSource]:
+    def get_datasource(self, name: str) -> type[DataSource] | None:
         if name not in REAL_SOURCES:
             # if you somehow manage to get here
             print(f'could not determine datasource {name}')

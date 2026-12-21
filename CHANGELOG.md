@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.7.1] - unreleased
+
+### Added
+
+- makefile and compose for running test matrix locally
+
+### Fixed
+
+- Fixed type annotations
+- Fixed internal abstract vs implementation signature names
+
 ## [1.7.0] - 20/12/2026
 
 ### Added

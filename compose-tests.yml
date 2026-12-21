@@ -1,0 +1,19 @@
+x-pytest: &pytest
+  working_dir: /src
+  restart: "no"
+  volumes:
+    - .:/src
+    - pip-cache:/root/.cache/pip
+  command: bash -c "pip install -e .[completion,dev] -q && pytest tests --no-header"
+
+services:
+  py310: { <<: *pytest, image: "python:3.10" }
+  py311: { <<: *pytest, image: "python:3.11" }
+  py312: { <<: *pytest, image: "python:3.12" }
+  py313: { <<: *pytest, image: "python:3.13" }
+  py314: { <<: *pytest, image: "python:3.14" }
+  py315: { <<: *pytest, image: "python:3.15" }
+  py316: { <<: *pytest, image: "python:3.16-rc" }
+
+volumes:
+  pip-cache:

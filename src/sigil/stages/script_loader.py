@@ -14,9 +14,11 @@ _logger = logging.getLogger(__name__)
 class ScriptLoader:
     def __init__(
         self,
-        config_root: Path,
+        config_root: Path | str | None,
         script_source: ScriptSource | type[ScriptSource]
     ):
+        if config_root is not None:
+            config_root = Path(config_root)
         self.config_root = config_root
         if isinstance(script_source, type):
             script_source = script_source()

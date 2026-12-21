@@ -19,8 +19,8 @@ _logger = logging.getLogger(__name__)
 # NOTE: intentionally not a shared superclass with YmlSource
 class JSONSource(DataSource):
     def read(self, root_path: Path, filename: str) -> dict:
+        target = root_path/filename
         try:
-            target = root_path/filename
             with open(target) as f:
                 return json.load(f)
         except FileNotFoundError:
@@ -31,10 +31,10 @@ class JSONSource(DataSource):
             sys.exit(ExitCodes.BAD_MANIFEST.value)
 
 
-    def read_manifest(self, root_path: Path, filename: str) -> list | None:
+    def read_manifest(self, root_path: Path, target: str) -> list | None:
         # indirection? yes
         # can new datasources implement a better manifest vs data? also yes
-        raw_manifest = self.read(root_path, filename)
+        raw_manifest = self.read(root_path, target)
         if isinstance(raw_manifest, list):
             warnings.warn(
                "Legacy-style manifests are deprecated since 1.6.0 "
@@ -49,9 +49,9 @@ class JSONSource(DataSource):
                 res_manifest,
                 expandpath(root_path, Path(line))
             )
-        return res_manifest
+        return list(res_manifest)
 
 
-    def read_configuration(self, root_path: Path, filename: str) -> dict | None:
-        return self.read(root_path, filename)
+    def read_configuration(self, root_path: Path, target: str) -> dict | None:
+        return self.read(root_path, target)
 

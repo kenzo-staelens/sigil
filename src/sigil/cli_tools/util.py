@@ -34,4 +34,4 @@ def get_datasource(name: str) -> type[DataSource]:
         # if you somehow manage to get here
         print(f'could not determine datasource {name}')
         sys.exit(ExitCodes.MISSING_DATASOURCE.value)
-    return REAL_SOURCES.get(name)
+    return REAL_SOURCES[name]

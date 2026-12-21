@@ -9,6 +9,6 @@ class ScriptSource(ABC):
     def import_module(
         cls,
         config_root: Path,  # config root
-        script_dir: str | None,  # script dir according to root config
+        path: str | None,  # script dir according to root config
         module_name: str  # data in config file
     ) -> SubcommandModule | None: ...

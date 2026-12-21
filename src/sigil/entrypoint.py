@@ -26,7 +26,8 @@ def run_from_config(
             DEFAULT_SOURCE
         ),
         manifest_target='manifest.yml',
-        script_source: ScriptSource=FilesystemScriptSource  # also default to FS scripts
+        # also default to FS scripts
+        script_source: type[ScriptSource]=FilesystemScriptSource
     ) -> None:
     resolved, parser = load_from_config(config_root, datasource, manifest_target)
     execution_context = {}

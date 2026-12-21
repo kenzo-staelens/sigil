@@ -1,17 +1,20 @@
 import logging
 import sys
+from typing import TypeAlias
 
 from sigil.datasource import DataSource
 from sigil.models import ExitCodes, LibArgParser, ParserConfig
 
 _logger = logging.getLogger(__name__)
 
+dependencies_type: TypeAlias = dict[str, tuple[ParserConfig, LibArgParser, str]]
+
 class Resolver:
     @classmethod
     def resolve_inheritance(
         cls,
         raw_config: dict[str, ParserConfig],
-        dependencies: dict[str, LibArgParser] = None
+        dependencies: dependencies_type | None = None
     ) -> ParserConfig:
         # build the tree starting at "root", then attack items until
         # items can no longer be attached
@@ -53,7 +56,7 @@ class Resolver:
     def _attach_dependencies(
         cls,
         config_item: ParserConfig,
-        dependencies: dict[str, tuple[ParserConfig, LibArgParser, str]]
+        dependencies: dependencies_type
     ):
         # attach live dependencies for builder
         for name in config_item.inherit:
@@ -75,7 +78,7 @@ class Resolver:
         internal_id: str,
         resolved: dict[str, ParserConfig],
         config_item: ParserConfig,
-        dependencies: dict[str, LibArgParser],
+        dependencies: dependencies_type,
     ) -> bool:
         if internal_id in resolved: # already resolved, "del" is dangerous
             return False

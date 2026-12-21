@@ -2,7 +2,7 @@ import argparse
 from importlib.metadata import entry_points
 
 try:
-    import argcomplete
+    import argcomplete  # type: ignore
     USE_ARGCOMPLETE = True
 except ImportError:
     USE_ARGCOMPLETE = False
@@ -27,7 +27,7 @@ def main():
     for fn in REGISTER_CALLABLES:
         fn(sub)
     if USE_ARGCOMPLETE:
-        argcomplete.autocomplete(parser)
+        argcomplete.autocomplete(parser) # type: ignore
 
     args = parser.parse_args()
     if args.command not in COMMAND_REGISTRY:

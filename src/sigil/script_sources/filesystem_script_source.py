@@ -13,9 +13,8 @@ _logger = logging.getLogger(__name__)
 
 
 class FilesystemScriptSource(ScriptSource):
-    @classmethod
     def _construct_package_name(
-        cls,
+        self,
         config_root_path: Path,
         module_dir: Path,
         module_name: str
@@ -45,9 +44,8 @@ class FilesystemScriptSource(ScriptSource):
         )
         return fully_qualified_name
 
-    @classmethod
     def import_module(
-        cls,
+        self,
         config_root: Path,
         path:str | None,
         module_name: str
@@ -61,7 +59,7 @@ class FilesystemScriptSource(ScriptSource):
         module_dir = (config_root_path/path).resolve()
         file_path = str(module_dir/f'{module_name}.py')
 
-        package_name = cls._construct_package_name(
+        package_name = self._construct_package_name(
             config_root_path,
             module_dir,
             module_name
