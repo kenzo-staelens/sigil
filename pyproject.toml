@@ -1,18 +1,17 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "sigil-cli"
-version = "1.7.0"
+version = "1.7.1"
 description = "Configuration driven CLI builder with subcommands and script loading"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
 authors = [{name = "Kenzo Staelens", email = "kenzostael@gmail.com"}]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -22,7 +21,7 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: 3.16",
     "Operating System :: OS Independent",
-    'Environment :: Console',
+    "Environment :: Console",
     "Intended Audience :: Developers",
     "Intended Audience :: System Administrators",
     "Typing :: Typed",
@@ -42,13 +41,14 @@ Homepage = "https://github.com/kenzo-staelens/sigil"
 Repository = "https://github.com/kenzo-staelens/sigil"
 Issues = "https://github.com/kenzo-staelens/sigil/issues"
 
-[tool.setuptools]
-# shim to work with windows, instead of
-# sigil = "sigil.__main__:main"
-script-files = ['_install/sigil']
+[project.scripts]
+sigil = "sigil.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+sigil = ["**/*.tpl"]
 
 [tool.coverage.run]
 omit = [

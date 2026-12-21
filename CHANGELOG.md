@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.7.1] - unreleased
+## [1.7.1] - 21/12/2026
 
 ### Added
 
@@ -10,6 +10,8 @@
 
 - Fixed type annotations
 - Fixed internal abstract vs implementation signature names
+- Fixed missing .tpl files in built wheels
+- Other minor fixes to pyproject toml
 
 ## [1.7.0] - 20/12/2026
 
