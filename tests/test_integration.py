@@ -1,3 +1,4 @@
+import json
 import sys
 from unittest.mock import patch
 
@@ -8,9 +9,11 @@ from sigil import (
     Argument,
     Builder,
     FilesystemScriptSource,
+    JSONSource,
     LibArgParser,
     ParserConfig,
     ScriptLoader,
+    YmlSource,
     run_from_config,
 )
 
@@ -132,3 +135,27 @@ def test_script_loader_no_subcommand(capsys):
         ).get_scripts(args, "root", parser, data)
     captured = capsys.readouterr()
     assert "usage:" in captured.out or "usage:" in captured.err
+
+
+@pytest.mark.parametrize(
+    ("datasource", "extension", "dump"),
+    [(YmlSource, "yml", yaml.dump), (JSONSource, "json", json.dumps)],
+)
+def test_legacy_list_manifest(tmp_path, home, capsys, datasource, extension, dump):
+    """Legacy include lists are supported but do not define dependencies."""
+    manifest = f"manifest.{extension}"
+    config = f"config.{extension}"
+    (tmp_path / manifest).write_text(dump([config]))
+    (tmp_path / config).write_text(dump({
+        "root": {"name": "test", "script_dir": "scripts"},
+        "hello": {"name": "hello", "parent": "root", "script": "hello"},
+    }))
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "hello.py").write_text(
+        "def run(args, ctx):\n    print('hello')\n"
+    )
+
+    with patch.object(sys, "argv", ["prog", "hello"]):
+        with pytest.warns(FutureWarning, match="Legacy-style manifests are deprecated"):
+            run_from_config(tmp_path, datasource, manifest)
+    assert capsys.readouterr().out.strip() == "hello"
