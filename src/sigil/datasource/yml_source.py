@@ -1,8 +1,8 @@
 import itertools
 import logging
 import sys
-import warnings
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -17,7 +17,9 @@ _logger = logging.getLogger(__name__)
 # though instantiation is not a requirement
 # if you don't need instance data, classmethods are fine too
 class YmlSource(DataSource):
-    def read(self, root_path: Path, filename: str) -> dict:
+    def read(self, root_path: Path | str, filename: str) -> Any:
+        if isinstance(root_path, str):
+            root_path = Path(root_path)
         target = root_path/filename
         try:
             with open(target) as f:
@@ -28,27 +30,23 @@ class YmlSource(DataSource):
         except yaml.error.YAMLError as e:
             _logger.error(f"malformed yaml file ({target})\n  {e}")
             sys.exit(ExitCodes.BAD_MANIFEST.value)
+        except PermissionError:
+            _logger.error(f'Permissionerror while opening {target}')
+            sys.exit(ExitCodes.FILE_NOT_FOUND.value)
 
+    def read_configuration(self, root_path: Path | str, target: str) -> dict | None:
+        return self.read(root_path, target)
 
-    def read_manifest(self, root_path: Path, target: str) -> list | None:
-        # indirection? yes but it's a better interface
-        raw_manifest = self.read(root_path, target)
-        if isinstance(raw_manifest, list):
-            warnings.warn(
-               "Legacy-style manifests are deprecated since 1.6.0 "
-               "and will be removed in a future release.",
-               FutureWarning,
-               stacklevel=2,
-            )
-            raw_manifest = {'include': raw_manifest}
+    def read_includes(self, root_path: Path | str, manifest: dict) -> list:
+        if isinstance(root_path, str):
+            root_path = Path(root_path)
         res_manifest = []
-        for line in raw_manifest.get('include', []):
+        # prevent key: none from crashing
+        for line in (manifest.get('include') or []):
+
             res_manifest = itertools.chain(
                 res_manifest,
                 expandpath(root_path, Path(line))
             )
         return list(res_manifest)
-
-    def read_configuration(self, root_path: Path, target: str) -> dict | None:
-        return self.read(root_path, target)
 

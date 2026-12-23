@@ -56,10 +56,10 @@ def _effective_script_dir(raw, c_id):
     return raw['root'].script_dir
 
 
-def _load_dependencies(datasource, projectroot, manifest_filename):
+def _load_dependencies(datasource, manifest):
     # dependencies (see `depends`) must be resolved or inherited commands are
     # silently dropped from the tree
-    depends = Parser(datasource).get_dependencies(projectroot, manifest_filename)
+    depends = Parser(datasource).get_dependencies(manifest)
     if not depends:
         return {}
     registry = Registry().read_registry()
@@ -125,14 +125,16 @@ def _validate_project(
         sys.exit(ExitCodes.MISSING_MANIFEST.value)
 
     datasource = get_datasource(datasource_name)
-    raw = Parser(datasource).load(projectroot, manifest_filename)
+    parser = Parser(datasource)
+    manifest = parser.get_manifest(projectroot, manifest_filename)
+    raw = parser.load(projectroot, manifest)
 
     # these are easier for us to check
     if 'root' not in raw:
         _logger.error('missing required root command')
         sys.exit(ExitCodes.MISSING_ROOT.value)
 
-    dependency_parsers = _load_dependencies(datasource, projectroot, manifest_filename)
+    dependency_parsers = _load_dependencies(datasource, manifest)
     # alerts basic structural errors for us
     resolved = Resolver.resolve_inheritance(raw, dependency_parsers)
     Builder.build(resolved)  # catches the case for "only one default subcommand"

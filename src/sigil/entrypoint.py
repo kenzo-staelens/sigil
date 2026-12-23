@@ -52,12 +52,13 @@ def load_from_config(
     manifest_target='manifest.yml',
 ) -> tuple[ParserConfig, LibArgParser]:
     parser = Parser(datasource)
-    raw_data = parser.load(config_root, manifest_target)
-    Registry().write_registry(raw_data['root'].name,config_root)
-    depends = parser.get_dependencies(config_root, manifest_target)
+    manifest_data = parser.get_manifest(config_root, manifest_target)
+    raw_data = parser.load(config_root, manifest_data)
+    depends = parser.get_dependencies(manifest_data)
     # NOTE: dependency parsers are *not* cached during a run
     dependency_parsers = Resolver.load_dependencies(depends, datasource)
     resolved = Resolver.resolve_inheritance(raw_data, dependency_parsers)
+    Registry().write_registry(raw_data['root'].name,config_root)
     # parser beyond here is an argparser
     parser = Builder.build(resolved)
     return resolved, parser

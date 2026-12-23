@@ -37,9 +37,10 @@ def parser_tree(
 def display_project(projectroot, datasource_name='YmlSource'):
     datasource = get_datasource(datasource_name)
     parser = Parser(datasource)
-    raw = parser.load(projectroot)
+    manifest = parser.get_manifest(projectroot)
+    raw = parser.load(projectroot, manifest)
     # inherited subcommands are part of the tree
-    depends = parser.get_dependencies(projectroot)
+    depends = parser.get_dependencies(manifest)
     dependencies = Resolver.load_dependencies(depends, datasource) if depends else {}
     resolved = Resolver.resolve_inheritance(raw, dependencies)
     print(parser_tree(Builder.build(resolved)))

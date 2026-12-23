@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.8.0] - unreleased
+
+### Changed
+
+- Script loader now fails before running scripts when relevant scripts would cause an error upon import
+- DataSource.read_manifest now returns the parsed manifest instead of it's `include` key
+  and is implemented as method on the DataSource class itself
+- DataSource implements a new read_includes abstract method to resolve included sources
+
+Update any custom datasources you have in accordance with these updates
+
+### Fixed
+
+- Added extra sanitization to several classes of malfored sources
+- Fixed a bug where root arguments were not error-handled correctly
+- Moved path resolution from parser to DataSource such that non-filesystem paths don't cause errors
+
 ## [1.7.1] - 21/12/2026
 
 ### Added

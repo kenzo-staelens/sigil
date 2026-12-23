@@ -8,7 +8,9 @@ from sigil.models.command import UNSUPPORTED_KWARGS
 def test_yaml_reader_load(tmp_path, sample_manifest):
     """Test that Parser(YmlSource).load reads all YAML files and converts args."""
     config_root = sample_manifest
-    loaded = Parser(YmlSource).load(config_root)
+    parser = Parser(YmlSource)
+    manifest = parser.get_manifest(config_root)
+    loaded = parser.load(config_root, manifest)
 
     assert "root" in loaded
     assert "sub" in loaded
@@ -45,7 +47,9 @@ include:
     (tmp_path / "b.yml").write_text(yaml.dump(b_data))
 
     with caplog.at_level("WARNING"):
-        loaded = Parser(YmlSource).load(tmp_path)
+        parser = Parser(YmlSource)
+        manifest = parser.get_manifest(tmp_path)
+        loaded = parser.load(tmp_path, manifest)
 
     assert "[cmd] already defined" in caplog.text
     assert loaded["cmd"].help == "from a"  # first wins
@@ -68,7 +72,9 @@ def test_yaml_reader_invalid_arg(caplog, tmp_path):
     (tmp_path / "cmd.yml").write_text(yaml.dump(cmd_data))
 
     with caplog.at_level("ERROR"):
-        loaded = Parser(YmlSource).load(tmp_path)
+        parser = Parser(YmlSource)
+        manifest = parser.get_manifest(tmp_path)
+        loaded = parser.load(tmp_path, manifest)
 
     assert "invalid argument definition" in caplog.text
     assert len(loaded["cmd"].args) == 1
@@ -90,7 +96,9 @@ def test_invalid_parser(caplog, tmp_path):
     (tmp_path / "cmd.yml").write_text(yaml.dump(cmd_data))
 
     with caplog.at_level("WARNING"):
-        Parser(YmlSource).load(tmp_path)
+        parser = Parser(YmlSource)
+        manifest = parser.get_manifest(tmp_path)
+        parser.load(tmp_path, manifest)
 
     for kw in UNSUPPORTED_KWARGS:
         assert f"'{kw}' unsupported" in caplog.text

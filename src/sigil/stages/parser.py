@@ -1,5 +1,6 @@
 import logging
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -82,22 +83,13 @@ class Parser:
 
     def get_dependencies(
         self,
-        config_root: str | Path,
-        manifest_file: str = 'manifest.yml',
+        manifest: dict
     ) -> dict[str, type[DataSource] | None]:
-        config_root_path = Path(config_root)
-
-        manifest = self.datasource.read(config_root_path, manifest_file)
-        if not manifest:
-            _logger.critical("could not load manifest, aborting")
-            sys.exit(ExitCodes.MISSING_MANIFEST.value)
-        if isinstance(manifest, list):
-            # Legacy manifests only list includes and cannot declare dependencies.
-            return {}
-        depends = manifest.get('depends')
-        dependencies = {}
-        if depends is None:
+        depends = manifest.get('depends', []) or []
+        if not isinstance(depends, list):
+            _logger.critical("could not parse dependencies, ignoring")
             depends = []
+        dependencies = {}
         for item in depends:
             if isinstance(item, str):
                 dependencies[item] = None
@@ -105,25 +97,84 @@ class Parser:
                 dependencies[item['name']] = self.get_datasource(item['datasource'])
         return dependencies
 
-    def load(
-        self,
-        config_root: str | Path,
-        manifest_file: str = 'manifest.yml',
-    ) -> dict[str, ParserConfig]:
-        config_root_path = Path(config_root)
+    @property
+    def _validation_predicates(self) -> list[tuple[
+        Callable[[Any], bool],
+        str,
+        ExitCodes]
+    ]:
+        return [
+            (
+                lambda manifest: isinstance(manifest, dict),
+                "could not parse manifest",
+                ExitCodes.BAD_MANIFEST
+            ),
+            (
+                lambda manifest: isinstance(manifest.get('include') or [], list),
+                "include list not a list",
+                ExitCodes.BAD_MANIFEST
+            ),
+            (
+                lambda manifest: all(
+                    isinstance(x,str)
+                    for x in (manifest.get('include') or [])
+                ),
+                "non-string include detected",
+                ExitCodes.BAD_MANIFEST
+            ),
+            (
+                lambda manifest: isinstance(manifest.get('depends') or [], list),
+                "dependency list not a list",
+                ExitCodes.BAD_MANIFEST
+            ),
+            (
+                lambda manifest: all(
+                    isinstance(x,str)
+                    or (isinstance(x, dict) and 'name' in x)
+                    for x in (manifest.get('depends') or [])
+                ),
+                "invalid dependency detected",
+                ExitCodes.BAD_MANIFEST
+            ),
+        ]
 
-        manifest = self.datasource.read_manifest(config_root_path, manifest_file)
+
+    def _validate_manifest(self, manifest):
+        for predicate, msg, exitcode in self._validation_predicates:
+            if not predicate(manifest):
+                _logger.error(msg)
+                sys.exit(exitcode.value)
+
+    def get_manifest(
+        self,
+        config_root: Path | str,
+        manifest_file: str = 'manifest.yml'
+    ):
+        manifest = self.datasource.read_manifest(config_root, manifest_file)
         if not manifest:
             _logger.critical("could not load manifest, aborting")
             sys.exit(ExitCodes.MISSING_MANIFEST.value)
-        loaded_config = {}
+        return manifest
 
-        for entry in manifest:
-            loaded_entry = self.datasource.read_configuration(config_root_path, entry)
+    def load(self, config_root: Path | str, manifest: Any):
+        if not manifest:
+            _logger.critical("could not load manifest, aborting")
+            sys.exit(ExitCodes.MISSING_MANIFEST.value)
+        self._validate_manifest(manifest)
+        includes = self.datasource.read_includes(config_root, manifest)
+        loaded_config = {}
+        for entry in includes:
+            loaded_entry = self.datasource.read_configuration(config_root, entry)
             if not loaded_entry:
+                continue
+            if not isinstance(loaded_entry, dict):
+                _logger.warning(f"malformed include {entry}")
                 continue
             tmp = {}
             for k, v in loaded_entry.items():
+                if not isinstance(v, dict):
+                    _logger.warning(f"could not parse {entry}.{k}")
+                    continue
                 if not v.get('load', True):
                     _logger.info(f'{k} marked as unloaded')
                     # truncate extra data
@@ -161,6 +212,8 @@ class Parser:
         # but without values
         for command_def in loaded_entry.values():
             args = command_def.get('args') or []
+            if not isinstance(args, list):
+                args = [args]
             build_args = []
             for arg in args:
                 try:

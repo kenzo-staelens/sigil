@@ -2,6 +2,7 @@ import contextlib
 import logging
 import sys
 from argparse import Namespace
+from collections.abc import Callable
 from pathlib import Path
 
 from sigil.models import ExitCodes, LibArgParser, ParserConfig
@@ -123,7 +124,8 @@ class ScriptLoader:
             args, root_parser, node, target, config_root, script_dir, chosen, owner
         )
 
-    def run_scripts(self, script_targets, namespace, context):
+    def _load_scripts(self, script_targets) -> list:
+        modules = []
         for root, dir_, script in script_targets:
             try:
                 module = self.script_source.import_module(
@@ -138,4 +140,12 @@ class ScriptLoader:
                 # into undefined soup by not continuing execution
                 _logger.critical(f'failed to load script "{script}"\n  {e}')
                 sys.exit(ExitCodes.MISSING_SCRIPT.value)
+            if not isinstance(getattr(module, 'run', None), Callable):
+                _logger.critical('def run not missing or not callable')
+                sys.exit(ExitCodes.MISSING_SCRIPT.value)
+            modules.append(module)
+        return modules
+
+    def run_scripts(self, script_targets, namespace, context):
+        for module in self._load_scripts(script_targets):
             module.run(namespace, context)

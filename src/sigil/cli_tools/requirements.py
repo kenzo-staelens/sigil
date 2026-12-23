@@ -9,7 +9,9 @@ from .util import get_datasource, registers
 
 def resolve_requirements(projectroot, datasource_name='YmlSource'):
     datasource = get_datasource(datasource_name)
-    raw = Parser(datasource).load(projectroot)
+    parser = Parser(datasource)
+    manifest = parser.get_manifest(projectroot)
+    raw = parser.load(projectroot, manifest)
     reqs_list = []
     for key, parsed_data in raw.items():
         if not parsed_data.load:

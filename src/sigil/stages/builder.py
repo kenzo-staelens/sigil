@@ -141,7 +141,13 @@ class Builder:
             **root_data.parser_kwargs,
         )
         for arg in root_data.args or []:
-            cls.attach_argument(root_parser, arg)
+            try:
+                cls.attach_argument(root_parser, arg)
+            except Exception as e:
+                _logger.error(
+                    f"unable to attach argument {getattr(arg,'name', '?')} "
+                    f"to command 'root'\n  {e}"
+                )
 
         cls._build_subparsers(root_parser, root_data)
         if USE_ARGCOMPLETE:
