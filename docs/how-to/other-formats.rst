@@ -40,12 +40,18 @@ Subclass :class:`~sigil.DataSource` and implement three methods:
    :class:`~sigil.ExitCodes` on missing/unparsable input, like the built-in
    sources do.
 
-``read_manifest(root_path, target) -> list``
-   return the list of configuration "files" to load, globs already expanded.
+``read_manifest(root_path, target) -> dict``
+   return the parsed manifest pointed to.
+   Default implemented in sigil.datasource, only replace if necessary.
    ``target`` is the ``manifest_target`` you passed to ``run_from_config``.
 
 ``read_configuration(root_path, target) -> dict``
    return the raw ``{key: command_definition}`` mapping for one entry.
+
+``read_includes(root_path, manifest) -> list``
+   return the list of configuration "files" to load, globs already expanded.
+   ``manifest`` is the parsed manifest file from ``read_manifest``.
+
 
 A complete in-memory source, useful for tests or generated trees:
 
@@ -59,13 +65,15 @@ A complete in-memory source, useful for tests or generated trees:
        def read(self, root_path, filename):
            return self.data[filename]
        def read_manifest(self, root_path, target):
-           return self.data[target]["include"]
+           return self.data[target]
        def read_configuration(self, root_path, target):
            return self.data[target]
+       def read_includes(self, root_path, manifest):
+           return self.data[target]["include"]
 
    run_from_config(".", datasource=DictSource(CONFIG), manifest_target="manifest.yml")
 
-``datasource`` may be a class or an instance. Sources should not validate: the
+``datasource`` may be a class or an instance. Sources should not validate(beyond necessary): the
 :class:`~sigil.stages.Parser` handles duplicates, bad keys and unknown fields
 afterwards.
 

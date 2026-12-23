@@ -17,7 +17,6 @@ It plays nicely with `argcomplete` out of the box.
 <div align="center">
   <sub>in production since April 2026</sub>
 </div>
----
 
 ## Features
 
@@ -393,16 +392,16 @@ from pathlib import Path
 
 # Use JSON instead:
 class JsonReader(DataSource):
-    def read(self, root_path: Path, filename: str) -> dict:
+    def read(self, root_path: Path | str, filename: str) -> dict:
         # read one file and return its parsed contents
         ...
-
-    def read_manifest(self, root_path: Path, target: str) -> list | None:
-        # read target paths for loading configuration
+    
+    def read_configuration(self, root_path: Path | str, target: str) -> dict | None:
+        # read *.json, parse, convert to dict of raw data
         ...
     
-    def read_configuration(self, root_path: Path, target: str) -> dict | None:
-        # read *.json, parse, convert to dict of raw data
+    def read_includes(self, root_path: Path | str, manifest: dict) -> list:
+        # return resolved includes defined in manifest
         ...
 
 
