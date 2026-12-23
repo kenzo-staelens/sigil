@@ -103,7 +103,9 @@ class Builder:
             return
 
         conditional_args: dict[str, Any] = {}
-        if any(x.startswith('-') for x in argument_config.name):
+        # fix edge cases for actions that do not take required
+        skip_req = argument_config.kw.get('action') in {'version', 'help'}
+        if not skip_req and any(x.startswith('-') for x in argument_config.name):
             # if no '--name' or '-n' exists it's required by default
             conditional_args['required']=argument_config.required
 

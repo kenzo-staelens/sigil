@@ -16,6 +16,7 @@ Update any custom datasources you have in accordance with these updates
 - Added extra sanitization to several classes of malfored sources
 - Fixed a bug where root arguments were not error-handled correctly
 - Moved path resolution from parser to DataSource such that non-filesystem paths don't cause errors
+- Fixed version and help actions from incorrectly reported as invalid
 
 ## [1.7.1] - 21/12/2026
 

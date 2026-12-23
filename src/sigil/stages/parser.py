@@ -130,7 +130,7 @@ class Parser:
             (
                 lambda manifest: all(
                     isinstance(x,str)
-                    or (isinstance(x, dict) and 'name' in x)
+                    or (isinstance(x, dict) and 'name' in x and 'datasource' in x)
                     for x in (manifest.get('depends') or [])
                 ),
                 "invalid dependency detected",
