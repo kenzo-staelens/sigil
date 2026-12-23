@@ -59,7 +59,7 @@ def resolved_config(raw_config_dict):
     return resolver.resolve_inheritance(raw_config_dict)  # returns root
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def home(tmp_path, monkeypatch):
     """Isolated registry so tests never touch the real ~/.sigil."""
     home = tmp_path / 'home'

@@ -14,14 +14,14 @@ def test_registry_created_on_init(home):
     assert reg.read_registry() == {}
 
 
-def test_write_and_read_roundtrip(home, tmp_path):
+def test_write_and_read_roundtrip(tmp_path):
     target = tmp_path / 'proj'
     target.mkdir()
     Registry().write_registry('proj', target)
     assert Registry().read_registry() == {'proj': str(target)}
 
 
-def test_write_existing_name_is_not_overwritten(home, tmp_path):
+def test_write_existing_name_is_not_overwritten(tmp_path):
     a, b = tmp_path / 'a', tmp_path / 'b'
     a.mkdir()
     b.mkdir()
@@ -33,7 +33,7 @@ def test_write_existing_name_is_not_overwritten(home, tmp_path):
     assert reg.read_registry() == {'x': str(a)}
 
 
-def test_read_skips_blank_malformed_and_missing(home, tmp_path):
+def test_read_skips_blank_malformed_and_missing(tmp_path):
     good = tmp_path / 'good'
     good.mkdir()
     reg = Registry()
@@ -43,7 +43,7 @@ def test_read_skips_blank_malformed_and_missing(home, tmp_path):
     assert reg.read_registry() == {'good': str(good)}
 
 
-def test_link_registers_project(home):
+def test_link_registers_project():
     link_registry_item(str(EXAMPLE))
     assert list(Registry().read_registry().values()) == [str(EXAMPLE.resolve())]
 

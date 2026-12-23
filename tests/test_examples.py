@@ -16,8 +16,8 @@ def run_example(name, argv, capsys):
     return capsys.readouterr().out.splitlines()
 
 
-@pytest.fixture
-def lib(home):
+@pytest.fixture(autouse=True)
+def lib():
     Registry().write_registry('inherit_lib', EXAMPLES / 'inherit_lib')
 
 
@@ -71,5 +71,5 @@ def test_arguments_unloaded_command_is_absent(capsys):
         '[inherit_app] tools',
         '[inherit_app] hash ba7816bf8f01']),
 ])
-def test_inherit_app(lib, argv, expected, capsys):
+def test_inherit_app(argv, expected, capsys):
     assert run_example('inherit_app', argv, capsys) == expected

@@ -344,7 +344,6 @@ sub:
 
 def test_validate_project_resolves_dependencies(
     tmp_path: Path,
-    home: Path,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """inherited sigils are loaded: no 'not found' warning, no silent drop."""
@@ -367,7 +366,6 @@ def test_validate_project_resolves_dependencies(
 
 def test_validate_project_unregistered_dependency(
     tmp_path: Path,
-    home: Path,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     project_root = _project(tmp_path / "mycli", {
@@ -385,7 +383,6 @@ def test_validate_project_unregistered_dependency(
 
 def test_validate_project_flags_inherited_subcommand_clash(
     tmp_path: Path,
-    home: Path,
     capsys: pytest.CaptureFixture,
 ) -> None:
     """a clash is a warning (exit 1), never a hard error."""

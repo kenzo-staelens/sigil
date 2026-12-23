@@ -27,7 +27,7 @@ def _sigil(root: Path, commands: dict, depends=None) -> Path:
 
 
 @pytest.fixture
-def lib(tmp_path, home):
+def lib(tmp_path):
     # inherit_lib/ -> script1
     #   inherit_lib_a -> script2
     #   inherit_lib_b -> script3

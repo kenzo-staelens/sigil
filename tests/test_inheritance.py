@@ -21,7 +21,7 @@ def _make_sigil(root: Path, root_def: dict, depends=None, extra=None) -> Path:
 
 
 @pytest.fixture
-def lib(tmp_path, home):
+def lib(tmp_path):
     path = _make_sigil(tmp_path / 'lib', {
         'name': 'lib',
         'add_help': False,  # argparse rule: parents must not add -h
@@ -73,7 +73,7 @@ def test_inherit_without_depends_is_ignored(tmp_path, lib, caplog):
     assert resolved.parents == []  # not declared in depends -> not loaded
 
 
-def test_unregistered_dependency_exits(tmp_path, home):
+def test_unregistered_dependency_exits(tmp_path):
     app = _make_sigil(tmp_path / 'app', {'name': 'app'}, depends=['ghost'])
 
     with pytest.raises(SystemExit) as e:

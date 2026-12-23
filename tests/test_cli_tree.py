@@ -83,7 +83,6 @@ def test_parser_tree_empty_parser():
 
 def test_display_project_includes_inherited_subcommands(
     tmp_path: Path,
-    home: Path,
     capsys: pytest.CaptureFixture,
 ) -> None:
     from sigil import Registry

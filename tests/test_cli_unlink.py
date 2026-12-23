@@ -10,7 +10,7 @@ from sigil.stages import Registry
 EXAMPLES = Path(__file__).parent.parent / 'examples'
 
 
-def test_unlink_removes_entry(home):
+def test_unlink_removes_entry():
     link_registry_item(str(EXAMPLES / 'helloworld'))
     assert 'helloworld' in Registry().read_registry()
 
@@ -19,7 +19,7 @@ def test_unlink_removes_entry(home):
     assert Registry().read_registry() == {}
 
 
-def test_unlink_leaves_other_entries(home):
+def test_unlink_leaves_other_entries():
     link_registry_item(str(EXAMPLES / 'helloworld'))
     link_registry_item(str(EXAMPLES / 'greeter'))
 
@@ -28,7 +28,7 @@ def test_unlink_leaves_other_entries(home):
     assert list(Registry().read_registry()) == ['greeter']
 
 
-def test_unlink_matches_whole_names_only(home, tmp_path):
+def test_unlink_matches_whole_names_only(tmp_path):
     for name in ('demo', 'demo2'):
         (tmp_path / name).mkdir()
         Registry().write_registry(name, tmp_path / name)
@@ -38,7 +38,7 @@ def test_unlink_matches_whole_names_only(home, tmp_path):
     assert list(Registry().read_registry()) == ['demo2']
 
 
-def test_unlink_removes_stale_entry(home, tmp_path):
+def test_unlink_removes_stale_entry(tmp_path):
     # the path is gone, read_registry() already hides such entries
     Registry().registry_path.write_text(f'gone:{tmp_path / "nope"}\n')
 
@@ -47,7 +47,7 @@ def test_unlink_removes_stale_entry(home, tmp_path):
     assert Registry().registry_path.read_text() == ''
 
 
-def test_unlink_unknown_name_exits(home, capsys):
+def test_unlink_unknown_name_exits(capsys):
     link_registry_item(str(EXAMPLES / 'helloworld'))
 
     with pytest.raises(SystemExit) as e:
@@ -58,7 +58,7 @@ def test_unlink_unknown_name_exits(home, capsys):
     assert 'helloworld' in Registry().read_registry()  # untouched
 
 
-def test_unlink_does_not_touch_the_sigil_itself(home):
+def test_unlink_does_not_touch_the_sigil_itself():
     link_registry_item(str(EXAMPLES / 'helloworld'))
 
     unlink_registry_item('helloworld')

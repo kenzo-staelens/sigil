@@ -29,7 +29,7 @@ def _sigil(root: Path, commands: dict, depends=None) -> Path:
 
 
 @pytest.fixture
-def lib(tmp_path, home):
+def lib(tmp_path):
     # lib -> lib_root ; lib test -> lib_test
     path = _sigil(tmp_path / 'lib', {
         'root': {
