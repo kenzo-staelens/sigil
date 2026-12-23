@@ -91,6 +91,9 @@ class Parser:
         if not manifest:
             _logger.critical("could not load manifest, aborting")
             sys.exit(ExitCodes.MISSING_MANIFEST.value)
+        if isinstance(manifest, list):
+            # Legacy manifests only list includes and cannot declare dependencies.
+            return {}
         depends = manifest.get('depends')
         dependencies = {}
         if depends is None:
