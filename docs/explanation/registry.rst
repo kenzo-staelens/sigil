@@ -6,6 +6,20 @@ consumer does not hard-code where someone checked out a shared sigil. The
 registry is that lookup: a text file ``~/.sigil/registry`` with one
 ``<root name>:<absolute path>`` entry per line.
 
+Location
+--------
+ 
+The default is ``~/.sigil/registry``. Set ``SIGIL_REGISTRY_PATH`` to use a
+different file.
+ 
+.. code-block:: bash
+ 
+   export SIGIL_REGISTRY_PATH=/tmp/sigil/registry
+ 
+The file and any missing parent directories are created on first use, so the
+location must be writable. An empty or invalid value falls back to the default.
+
+
 How entries appear
 ------------------
 

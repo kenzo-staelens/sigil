@@ -58,17 +58,17 @@ class ParserConfig:
                     _logger.warning(f"parser kwarg '{kwarg}' unsupported, ignoring")
             else:
                 parser_kwargs[kwarg] = value
-        return cls(**caught_kwargs, parser_kwargs=parser_kwargs)
+        return cls(parser_kwargs=parser_kwargs, **caught_kwargs)
 
     @classmethod
-    def construct_unloaded_data(cls, key: str, source: dict):
+    def construct_unloaded_data(cls, source: dict):
         # this dataclass requires several attributes for either validation checks
         # or instantiation requirements
         # all get defined here, regardless of source data
         # since this object is later required to validate and build tree
         # structure minimal data is required
         return {
-            'name': key,
+            'name': source.get('name'),
             'help': source.get('help', 'missing'),
             'load': source.get('load'),
             'parent': source.get('parent')

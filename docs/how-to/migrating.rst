@@ -4,6 +4,14 @@ Upgrade notes
 These notes cover what you may need to change. The complete list of changes
 per release is in the :doc:`../changelog`.
 
+To 1.8
+------
+
+* **Custom datasources** must implement the new abstract ``read_includes``.
+* ``read_manifest`` now returns the parsed manifest, not its ``include`` list.
+  The base class implements it. Remove your override unless you need one.
+* Datasources expecting a **Path** must now construct path from string
+
 To 1.7
 ------
 

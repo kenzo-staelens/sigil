@@ -66,3 +66,8 @@ def home(tmp_path, monkeypatch):
     home.mkdir()
     monkeypatch.setattr(Path, 'home', lambda: home)
     return home
+
+@pytest.fixture(autouse=True)
+def no_override(monkeypatch):
+    # don't let the developer's own environment leak into the tests
+    monkeypatch.delenv('SIGIL_REGISTRY_PATH', raising=False)

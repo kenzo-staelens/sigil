@@ -69,7 +69,7 @@ A complete in-memory source, useful for tests or generated trees:
        def read_configuration(self, root_path, target):
            return self.data[target]
        def read_includes(self, root_path, manifest):
-           return self.data[target]["include"]
+           return self.data["include"]
 
    run_from_config(".", datasource=DictSource(CONFIG), manifest_target="manifest.yml")
 

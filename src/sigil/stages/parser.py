@@ -163,6 +163,7 @@ class Parser:
         self._validate_manifest(manifest)
         includes = self.datasource.read_includes(config_root, manifest)
         loaded_config = {}
+        unload_marks = set()
         for entry in includes:
             loaded_entry = self.datasource.read_configuration(config_root, entry)
             if not loaded_entry:
@@ -180,8 +181,13 @@ class Parser:
                     # truncate extra data
                     # the key will later be used for differentiating
                     # orphaned children vs intentionally unloaded subtrees
-                    tmp[k] = ParserConfig.construct_unloaded_data(k, v)
+                    if k in tmp:
+                        continue
+                    tmp[k] = ParserConfig.construct_unloaded_data(v)
+                    unload_marks.add(k)
                     continue
+                if k in tmp:
+                    unload_marks.remove(k)
                 tmp[k] = v  # pesky can't del in for loop :/
             loaded_entry = tmp
             self.convert_args(loaded_entry)

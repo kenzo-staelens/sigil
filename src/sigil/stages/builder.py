@@ -9,6 +9,7 @@ import logging
 from typing import Any
 
 COMMAND_DEST_FMT='_sigil_internal_%s'
+META_NAME_FIELD = '_sigil_meta_name'
 _logger = logging.getLogger(__name__)
 
 class Builder:
@@ -35,6 +36,12 @@ class Builder:
                         help=subcommand.help,
                         **subcommand.parser_kwargs,
                     )
+                    setattr(argparser, META_NAME_FIELD, subcommand.name)
+                    if hasattr(base_parser, META_NAME_FIELD):
+                        argparser.set_defaults(**{
+                            COMMAND_DEST_FMT % getattr(base_parser, META_NAME_FIELD):
+                            subcommand.name
+                        })
                 except Exception as e:
                     _logger.error(
                         f"unable to instantiate subcommand '{subcommand.name}'\n  {e}"
@@ -151,6 +158,7 @@ class Builder:
                     f"to command 'root'\n  {e}"
                 )
 
+        setattr(root_parser, META_NAME_FIELD, root_data.name)
         cls._build_subparsers(root_parser, root_data)
         if USE_ARGCOMPLETE:
             argcomplete.autocomplete(root_parser)  # type: ignore

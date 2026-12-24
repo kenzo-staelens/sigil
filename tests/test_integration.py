@@ -159,3 +159,32 @@ def test_legacy_list_manifest(tmp_path, capsys, datasource, extension, dump):
         with pytest.warns(FutureWarning, match="Legacy-style manifests are deprecated"):
             run_from_config(tmp_path, datasource, manifest)
     assert capsys.readouterr().out.strip() == "hello"
+
+@pytest.mark.parametrize('argv', [
+    ['database', 'upgrade'],
+    ['db', 'upgrade'],
+    ['database', 'up'],
+    ['db', 'u'],
+])
+def test_aliases_run_the_aliased_command(tmp_path, capsys, argv):
+    commands = {
+        'root': {'name': 'app', 'script_dir': 'scripts'},
+        'db': {
+            'name': 'database', 'parent': 'root', 'help': 'db',
+            'aliases': ['db'],
+        },
+        'up': {
+            'name': 'upgrade', 'parent': 'db', 'help': 'up',
+            'aliases': ['up', 'u'], 'script': 'up',
+        },
+    }
+    (tmp_path / 'manifest.yml').write_text(yaml.dump({'include': ['cmds.yml']}))
+    (tmp_path / 'cmds.yml').write_text(yaml.dump(commands))
+    (tmp_path / 'scripts').mkdir()
+    (tmp_path / 'scripts' / 'up.py').write_text(
+        'def run(args, ctx):\n    print("upgraded")\n'
+    )
+    with patch.object(sys, 'argv', ['app', *argv]):
+        run_from_config(tmp_path, YmlSource)
+
+    assert capsys.readouterr().out.split() == ['upgraded']

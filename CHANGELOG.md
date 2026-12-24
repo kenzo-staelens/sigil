@@ -8,6 +8,8 @@
 - DataSource.read_manifest now returns the parsed manifest instead of it's `include` key
   and is implemented as method on the DataSource class itself
 - DataSource implements a new read_includes abstract method to resolve included sources
+- Registry now accepts environment variable SIGIL_REGISTRY_PATH instead of defaulting to ~/.sigil/registry
+  still defaults to ~/.sigil/registry if SIGIL_REGISTRY_PATH cannot be resolved
 
 Update any custom datasources you have in accordance with these updates
 
@@ -16,7 +18,10 @@ Update any custom datasources you have in accordance with these updates
 - Added extra sanitization to several classes of malfored sources
 - Fixed a bug where root arguments were not error-handled correctly
 - Moved path resolution from parser to DataSource such that non-filesystem paths don't cause errors
-- Fixed version and help actions from incorrectly reported as invalid
+- Fixed version and help actions from incorrectly reported as invalid argument
+- Fixed a bug where unloaded subparser's keys were used instead of name
+- Fixed aliased names not running scripts
+- Fixed an error when attempting to write registry without permissions
 
 ## [1.7.1] - 21/12/2026
 

@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from sigil.cli_tools.link import link_registry_item
 from sigil.models import ExitCodes
 from sigil.stages import Registry
@@ -52,3 +54,32 @@ def test_exit_codes_values():
     assert ExitCodes.FILE_NOT_FOUND.value == 1
     values = [c.value for c in ExitCodes]
     assert values == list(range(1, len(values) + 1))  # unique, contiguous
+
+@pytest.mark.parametrize('value', [None, ''])
+def test_defaults_to_home(home, monkeypatch, value):
+    if value is not None:
+        monkeypatch.setenv('SIGIL_REGISTRY_PATH', value)
+
+    path = Registry().registry_path
+    assert path == home / '.sigil' / 'registry'
+    assert path.is_file()
+
+
+def test_env_overrides_home(home, tmp_path, monkeypatch):
+    target = tmp_path / 'nested' / 'dir' / 'registry'
+    monkeypatch.setenv('SIGIL_REGISTRY_PATH', str(target))
+
+    registry = Registry()
+    registry.write_registry('app', tmp_path)
+
+    assert registry.registry_path == target
+    assert Registry().read_registry() == {'app': str(tmp_path)}
+    assert not (home / '.sigil').exists()
+
+
+def test_existing_registry_is_not_overwritten(tmp_path, monkeypatch):
+    target = tmp_path / 'registry'
+    target.write_text(f'app:{tmp_path}\n')
+    monkeypatch.setenv('SIGIL_REGISTRY_PATH', str(target))
+
+    assert Registry().read_registry() == {'app': str(tmp_path)}
