@@ -156,7 +156,45 @@ class Parser:
             sys.exit(ExitCodes.MISSING_MANIFEST.value)
         return manifest
 
-    def load(self, config_root: Path | str, manifest: Any):
+    def _load_entry(self, loaded_entry: dict, entry, unload_marks: set):
+        tmp = {}
+        for k, v in loaded_entry.items():
+            if not isinstance(v, dict):
+                _logger.warning(f"could not parse {entry}.{k}")
+                continue
+            if not v.get('load', True):
+                _logger.info(f'{k} marked as unloaded')
+                # truncate extra data
+                # the key will later be used for differentiating
+                # orphaned children vs intentionally unloaded subtrees
+                if k in tmp:
+                    continue
+                tmp[k] = ParserConfig.construct_unloaded_data(v)
+                unload_marks.add(k)
+                continue
+            if k in tmp:
+                unload_marks.remove(k)
+            tmp[k] = v  # pesky can't del in for loop :/
+        return tmp
+
+    def _convert_to_config(
+        self,
+        loaded_config: dict[str, Any]
+    ) -> dict[str, ParserConfig]:
+        for k, v in loaded_config.items():
+            try:
+                loaded_config[k] = ParserConfig.factory(**v)
+            except Exception as e:
+                _logger.error(f"failed to parse config '{k}', ignoring\n  {e}")
+        # pesky "dictionary changed size during iteration"
+        converted_config = {
+            k: v
+            for k,v in loaded_config.items()
+            if isinstance(v, ParserConfig)
+        }
+        return converted_config
+
+    def load(self, config_root: Path | str, manifest: Any) -> dict[str, ParserConfig]:
         if not manifest:
             _logger.critical("could not load manifest, aborting")
             sys.exit(ExitCodes.MISSING_MANIFEST.value)
@@ -171,43 +209,14 @@ class Parser:
             if not isinstance(loaded_entry, dict):
                 _logger.warning(f"malformed include {entry}")
                 continue
-            tmp = {}
-            for k, v in loaded_entry.items():
-                if not isinstance(v, dict):
-                    _logger.warning(f"could not parse {entry}.{k}")
-                    continue
-                if not v.get('load', True):
-                    _logger.info(f'{k} marked as unloaded')
-                    # truncate extra data
-                    # the key will later be used for differentiating
-                    # orphaned children vs intentionally unloaded subtrees
-                    if k in tmp:
-                        continue
-                    tmp[k] = ParserConfig.construct_unloaded_data(v)
-                    unload_marks.add(k)
-                    continue
-                if k in tmp:
-                    unload_marks.remove(k)
-                tmp[k] = v  # pesky can't del in for loop :/
-            loaded_entry = tmp
+            loaded_entry = self._load_entry(loaded_entry, entry, unload_marks)
             self.convert_args(loaded_entry)
             # remove duplicates by key
             loaded_config = self.handle_duplicates(loaded_entry, loaded_config, entry)
             # remove sibling duplicates by parent
             loaded_config = self.handle_name_collisions(loaded_config, entry)
 
-        for k, v in loaded_config.items():
-            try:
-                loaded_config[k] = ParserConfig.factory(**v)
-            except Exception as e:
-                _logger.error(f"failed to parse config '{k}', ignoring\n  {e}")
-        # pesky "dictionary changed size during iteration"
-        loaded_config = {
-            k: v
-            for k,v in loaded_config.items()
-            if isinstance(v, ParserConfig)
-        }
-        return loaded_config
+        return self._convert_to_config(loaded_config)
 
     @classmethod
     def convert_args(
