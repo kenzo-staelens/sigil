@@ -24,7 +24,7 @@ class ArgumentGroup:
     kw: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def factory(cls, **kwargs: dict[str, Any]) -> 'ArgumentGroup':
+    def factory(cls, **kwargs: Any) -> 'ArgumentGroup':
         kind: str = cast(str, kwargs.pop('kind', 'argument'))
         # yes argparse only supports these 2 groupings for now
         # but it can't hurt to not write an if/else ladder in the future
@@ -57,7 +57,7 @@ class Argument:
     # Source - https://stackoverflow.com/a/74459763
 
     @classmethod
-    def factory(cls, **kwargs: dict[str, Any]) -> 'Argument | ArgumentGroup':
+    def factory(cls, **kwargs: Any) -> 'Argument | ArgumentGroup':
         kind = kwargs.get('kind', 'argument')
         if kind not in ALLOWED_KINDS:
             raise ValueError(f'invalid kind {kind}')
@@ -79,6 +79,9 @@ class Argument:
                 # though there are builtin constructors to apply classes directly
                 # in those cases, just skip
                 return
+            if isinstance(argtype, type):
+                # why hadn't i added this escape hatch until 1.7.1+ again?
+                self.kw['type'] = argtype
             if not hasattr(builtins, argtype):
                 del self.kw['type']
                 _logger.warning(

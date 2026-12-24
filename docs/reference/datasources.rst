@@ -24,6 +24,9 @@ Interface
 
 See :class:`sigil.DataSource` in the :doc:`api`. Implementations should not
 validate; sources hand back raw data and the parser deals with the rest.
-Custom classes are not registered in ``REAL_SOURCES``, so they are usable with
-:func:`~sigil.run_from_config` but not by name in ``depends`` or ``sigil
---datasource``.
+
+.. warning::
+
+   DataSource is not part of Sigil's public API and may change in any
+   future release without notice. It is a documented extension point for
+   the rare cases that need it.

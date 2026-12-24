@@ -1,8 +1,12 @@
+import logging
 import warnings
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
 
+_logger = logging.getLogger(__name__)
+
+REAL_SOURCES: 'dict[str, type[DataSource]]' = {}
 
 # currently network based datasources are not planned
 # but if you do *need* one for some reason, feel free to make a PR
@@ -36,11 +40,12 @@ class DataSource(ABC):
     def read_includes(self, root_path: Path | str, manifest: dict) -> list: ...
 
 
-    @classmethod
-    def is_abstract(cls):
-        if not hasattr(cls, "__abstractmethods__"):
-            return False # an ordinary class
-        elif len(cls.__abstractmethods__) == 0:
-            return False # a concrete implementation of an abstract class
-        else:
-            return True # an abstract class
+    def __init_subclass__(cls) -> None:
+        import inspect
+        clsname = cls.__name__
+        if clsname in REAL_SOURCES:
+            _logger.warning(
+                f'refusing to override already registered datasource class {clsname}',
+            )
+        if not inspect.isabstract(cls):
+            REAL_SOURCES[clsname] = cls

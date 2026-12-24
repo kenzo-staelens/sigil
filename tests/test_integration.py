@@ -188,3 +188,47 @@ def test_aliases_run_the_aliased_command(tmp_path, capsys, argv):
         run_from_config(tmp_path, YmlSource)
 
     assert capsys.readouterr().out.split() == ['upgraded']
+
+def _default_tree(**run_arg):
+    args = {
+        'name':'--port',
+        **run_arg
+    }
+    run = ParserConfig.factory(
+        name='run', default=True, args=[Argument.factory(**args)]
+    )
+    return ParserConfig.factory(name='app', subparsers={'run': run})
+
+
+def test_default_subcommand_populates_its_arguments():
+    parser = Builder.build(_default_tree(type='int', default=8080))
+    args = parser.parse_args([])
+    assert args.port == 8080
+    assert args == parser.parse_args(['run'])
+
+
+def test_default_subcommand_enforces_required_arguments(capsys):
+    parser = Builder.build(_default_tree(required=True))
+    with pytest.raises(SystemExit):
+        parser.parse_args([])
+    assert '--port' in capsys.readouterr().err
+
+
+@pytest.mark.parametrize('argv', [[], ['db']])
+def test_nested_default_subcommand(argv):
+    factory_args = {
+        'name':'--format',
+        'default':'text'
+    }
+    status = ParserConfig.factory(
+        name='status',
+        default=True,
+        args=[Argument.factory(**factory_args)],
+    )
+    db = ParserConfig.factory(name='db', default=True, subparsers={'status': status})
+    root = ParserConfig.factory(name='app', subparsers={'db': db})
+
+    args = Builder.build(root).parse_args(argv)
+
+    assert args == Builder.build(root).parse_args(['db', 'status'])
+    assert args.format == 'text'

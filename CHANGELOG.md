@@ -2,14 +2,19 @@
 
 ## [1.8.0] - unreleased
 
+### Added
+
+- Registry now accepts environment variable SIGIL_REGISTRY_PATH instead of defaulting to ~/.sigil/registry
+  still defaults to ~/.sigil/registry if SIGIL_REGISTRY_PATH cannot be resolved
+- Made custom datasources resolvable via init_subclasses rather than run_from_config only
+- Allowed non-builtin types for arguments if the datasource can properly convert them
+
 ### Changed
 
 - Script loader now fails before running scripts when relevant scripts would cause an error upon import
 - DataSource.read_manifest now returns the parsed manifest instead of it's `include` key
   and is implemented as method on the DataSource class itself
 - DataSource implements a new read_includes abstract method to resolve included sources
-- Registry now accepts environment variable SIGIL_REGISTRY_PATH instead of defaulting to ~/.sigil/registry
-  still defaults to ~/.sigil/registry if SIGIL_REGISTRY_PATH cannot be resolved
 
 Update any custom datasources you have in accordance with these updates
 
@@ -22,6 +27,8 @@ Update any custom datasources you have in accordance with these updates
 - Fixed a bug where unloaded subparser's keys were used instead of name
 - Fixed aliased names not running scripts
 - Fixed an error when attempting to write registry without permissions
+- Fixed an error when a default subcommand with required (defaulted) arguments
+  was invoked implicitly
 
 ## [1.7.1] - 21/12/2026
 

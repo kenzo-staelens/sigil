@@ -29,6 +29,12 @@ During a run
    * - critical
      - ``failed to load script "<name>"``
      - :doc:`scripts`
+   * - critical
+     - ``could not parse dependencies, ignoring``
+     - :doc:`manifest`
+   * - critical
+     - ``def run not missing or not callable``
+     - :doc:`scripts`
    * - error
      - ``failed to parse config '<key>', ignoring``
      - :doc:`commands`
@@ -41,6 +47,36 @@ During a run
    * - error
      - ``unable to attach argument ...``
      - argparse refused the argument
+   * - error
+     - ``file '<target>' not found``
+     - :doc:`datasources`
+   * - error
+     - ``malformed yaml file (<target>)`` / ``malformed json file (<target>)``
+     - :doc:`datasources`
+   * - error
+     - ``Permissionerror while opening <target>``
+     - :doc:`datasources`
+   * - error
+     - ``could not parse manifest``
+     - :doc:`manifest`
+   * - error
+     - ``include list not a list``
+     - :doc:`manifest`
+   * - error
+     - ``non-string include detected``
+     - :doc:`manifest`
+   * - error
+     - ``dependency list not a list``
+     - :doc:`manifest`
+   * - error
+     - ``invalid dependency detected``
+     - :doc:`manifest`
+   * - error
+     - ``Could not open registry for reading, returnign empty.``
+     - :doc:`../explanation/registry`
+   * - error
+     - ``Could not open registry for writing, skipping.``
+     - :doc:`../explanation/registry`
    * - warning
      - ``<file> [<key>] already defined, ignoring``
      - duplicate key
@@ -74,9 +110,38 @@ During a run
    * - warning
      - ``no root path declared for script loading, skipping <script>``
      - script without ``script_dir``
+   * - warning
+     - ``could not parse <file>.<key>``
+     - :doc:`commands`
+   * - warning
+     - ``malformed include <file>``
+     - :doc:`manifest`
+   * - warning
+     - ``could not create file <path>``
+     - :doc:`../explanation/registry`
+   * - warning
+     - ``could not resolve path <p>, falling back to <path>``
+     - :doc:`../explanation/registry`
+   * - warning
+     - ``refusing to override already registered datasource class <name>``
+     - :doc:`datasources`
    * - info
-     - ``<key> marked as unloaded``, ``added <k>:<path> to registry``
+     - ``<key> marked as unloaded``, ``added <k>:<path> to registry``, ``<id> marked as unloaded, ignoring tree``
      - hidden by default
+
+Added by ``sigil link``
+-----------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 14 46 40
+
+   * - Level
+     - Message
+     - See
+   * - critical
+     - ``Could not determine root command``
+     - :doc:`cli`
 
 Added by ``sigil validate``
 ---------------------------
@@ -95,11 +160,17 @@ shown but does not). It adds these checks of its own:
    * - error
      - ``could not resolve dependency <name>, is it in the registry?``
      - :doc:`cli`
+   * - error
+     - ``missing manifest, aborting.``
+     - :doc:`manifest`
+   * - error
+     - ``missing required root command``
+     - :doc:`commands`
    * - warning
      - ``command <key> may be missing help text``
      - :doc:`commands`
    * - warning
-     - ``script_dir "<dir>" of command "<key>" may be missing or unreachable``
+     - ``script_dir "<dir>" of command "<key>" may be missing or unreachable`` (for root: ``script_dir may be missing or unreachable``)
      - :doc:`../how-to/script-dirs`
    * - warning
      - ``script "<s>" defined on command "<key>" not found``
