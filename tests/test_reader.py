@@ -1,7 +1,8 @@
+import pytest
 import yaml
 
 from sigil import Parser, ParserConfig
-from sigil.datasource import YmlSource
+from sigil.datasource import JSONSource, YmlSource
 from sigil.models.command import UNSUPPORTED_KWARGS
 
 
@@ -102,3 +103,27 @@ def test_invalid_parser(caplog, tmp_path):
 
     for kw in UNSUPPORTED_KWARGS:
         assert f"'{kw}' unsupported" in caplog.text
+
+@pytest.mark.parametrize("source", [YmlSource, JSONSource])
+def test_reader_skips_malformed_configuration(caplog, tmp_path, source):
+    """Test that a malformed include is logged and skipped."""
+    (tmp_path / "bad").write_text("x: [unclosed")
+
+    with caplog.at_level("ERROR"):
+        loaded = source().read_configuration(tmp_path, "bad")
+
+    # implicit did not raise systemexit
+
+    assert loaded is None
+    assert "malformed" in caplog.text
+
+
+@pytest.mark.parametrize("source", [YmlSource, JSONSource])
+def test_reader_skips_missing_configuration(caplog, tmp_path, source):
+    """Test that a missing include is logged and skipped."""
+    with caplog.at_level("ERROR"):
+        loaded = source().read_configuration(tmp_path, "missing")
+    # implicit did not raise systemexit
+
+    assert loaded is None
+    assert "missing' not found" in caplog.text

@@ -36,7 +36,16 @@ class JSONSource(DataSource):
             sys.exit(ExitCodes.FILE_NOT_FOUND.value)
 
     def read_configuration(self, root_path: Path | str, target: str) -> dict | None:
-        return self.read(root_path, target)
+        try:
+            return self.read(root_path, target)
+        except SystemExit:
+            # sys.exit returns a SystemExit
+            # indicates already known exception
+            return None
+        except Exception as e:
+            # any exception indicates likely malformed for other reasons
+            _logger.error(f'failed to load file [{str(root_path)}]{target}\n  {e}')
+            return None
 
     def read_includes(self, root_path: Path | str, manifest: dict) -> list:
         if isinstance(root_path, str):

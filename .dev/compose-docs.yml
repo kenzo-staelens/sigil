@@ -1,0 +1,15 @@
+services:
+  docs:
+    image: python:3.12
+    working_dir: /src
+    volumes:
+      - ..:/src
+      - pip-cache:/root/.cache/pip
+    ports:
+      - "127.0.0.1:8000:8000"
+    command: >
+      bash -c "pip install -q -e .[docs] sphinx-autobuild &&
+      sphinx-autobuild -W --keep-going --host 0.0.0.0 --port 8000 --watch src docs /tmp/html"
+
+volumes:
+  pip-cache:

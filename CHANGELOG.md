@@ -8,6 +8,8 @@
   still defaults to ~/.sigil/registry if SIGIL_REGISTRY_PATH cannot be resolved
 - Made custom datasources resolvable via init_subclasses rather than run_from_config only
 - Allowed non-builtin types for arguments if the datasource can properly convert them
+- Added optional teardown hooks to runnable scripts
+- Added compose-docs devtool to locally host documentation
 
 ### Changed
 
@@ -15,6 +17,7 @@
 - DataSource.read_manifest now returns the parsed manifest instead of it's `include` key
   and is implemented as method on the DataSource class itself
 - DataSource implements a new read_includes abstract method to resolve included sources
+- Improved handling of malformed included files. Bundled datasources now skip those files instead of exiting.
 
 Update any custom datasources you have in accordance with these updates
 

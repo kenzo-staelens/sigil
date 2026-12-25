@@ -204,10 +204,10 @@ class Parser:
         unload_marks = set()
         for entry in includes:
             loaded_entry = self.datasource.read_configuration(config_root, entry)
-            if not loaded_entry:
-                continue
             if not isinstance(loaded_entry, dict):
                 _logger.warning(f"malformed include {entry}")
+                continue
+            if not loaded_entry:
                 continue
             loaded_entry = self._load_entry(loaded_entry, entry, unload_marks)
             self.convert_args(loaded_entry)

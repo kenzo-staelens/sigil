@@ -5,7 +5,7 @@ A script is a Python module with:
 
 .. code-block:: python
 
-   def run(args: argparse.Namespace, ctx: dict[str, Any]) -> None: ...
+   def run(args: argparse.Namespace, ctx: dict[str, Any]) -> Callable[[], Any] | None: ...
 
 ``args``
    the namespace from :mod:`argparse`, shared by all scripts of the run. Also
@@ -16,7 +16,7 @@ A script is a Python module with:
    unrecognised arguments) only when the root has ``known_args: true``.
 
 Scripts run outermost command first, see :doc:`../explanation/script-resolution`
-and :doc:`../explanation/inheritance`. The return value is ignored.
+and :doc:`../explanation/inheritance`. The return value is used as a teardown hook.
 
 Loading
 -------

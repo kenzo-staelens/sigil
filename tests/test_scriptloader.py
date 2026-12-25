@@ -1,5 +1,7 @@
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from sigil import Builder, FilesystemScriptSource, ScriptLoader
 
 
@@ -60,3 +62,45 @@ def test_script_loader_import_module_mock(mock_importlib, tmp_path):
     mock_importlib.module_from_spec.assert_called_once_with(mock_spec)
     mock_spec.loader.exec_module.assert_called_once_with(mock_module)
 
+
+def test_script_loader_run_scripts_teardown_order():
+    """Test that teardowns run after all scripts, in reverse order."""
+    calls = MagicMock()
+    # a script without a teardown returns None
+    calls.mid.run.return_value = None
+    loader = ScriptLoader(None, FilesystemScriptSource)
+
+    modules = [calls.root, calls.mid, calls.leaf]
+    with patch.object(loader, "_load_scripts", return_value=modules):
+        loader.run_scripts([], None, {})
+
+    assert [name for name, _, _ in calls.mock_calls] == [
+        "root.run",
+        "mid.run",
+        "leaf.run",
+
+        "leaf.run()",  # teardowns returned by run
+        # mid.run has no teardown
+        "root.run()",
+    ]
+
+
+def test_script_loader_run_scripts_partial_rollback():
+    """Test that a failure stops the chain and only undoes what already ran."""
+    calls = MagicMock()
+    calls.mid.run.side_effect = ValueError("boom")
+    loader = ScriptLoader(None, FilesystemScriptSource)
+
+    modules = [calls.root, calls.mid, calls.leaf]
+    with patch.object(loader, "_load_scripts", return_value=modules):
+        with pytest.raises(ValueError, match="boom"):
+            loader.run_scripts([], None, {})
+
+    assert [name for name, _, _ in calls.mock_calls] == [
+        "root.run",
+        "mid.run",
+        # raised during mid
+        # leaf, mid teardown (never returned) and leaf teardown (never called)
+        # not executed
+        "root.run()",
+    ]

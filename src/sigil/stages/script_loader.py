@@ -147,5 +147,29 @@ class ScriptLoader:
         return modules
 
     def run_scripts(self, script_targets, namespace, context):
+        teardown: list[Callable] = []
+        exc = None
         for module in self._load_scripts(script_targets):
-            module.run(namespace, context)
+            try:
+                td = module.run(namespace, context)
+                if isinstance(td, Callable):
+                    teardown.append(td)
+            except Exception as e:
+                _logger.error(
+                    'Exception during running scripts, running teardown instead',
+                )
+                exc = e
+                break
+            except (SystemExit, KeyboardInterrupt) as e:
+                _logger.error(
+                    'exit during running scripts, running teardown instead',
+                )
+                exc = e
+                break
+        # run teardown in reverse order
+        for fn in teardown[::-1]:
+            # if this raises you really did something wrong
+            # and i cannot save you anymore
+            fn()
+        if exc is not None:
+            raise exc

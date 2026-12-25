@@ -42,7 +42,7 @@ def test_create_project_success(tmp_path: Path):
 
     # Check root.py contains the run function
     root_py = (scripts_path / "root.py").read_text()
-    assert "def run(args: argparse.Namespace, ctx: dict[str, Any]) -> None:" in root_py
+    assert "def run(args: argparse.Namespace, ctx: dict[str, Any])" in root_py
     assert "message = f'hello {args.name}!'" in root_py
 
 def test_create_project_already_exists(tmp_path: Path):

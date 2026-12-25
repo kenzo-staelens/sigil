@@ -152,7 +152,7 @@ Create `scripts/run.py`:
 import argparse
 from typing import Any
 
-def run(args: argparse.Namespace, ctx: dict[str, Any]) -> None:
+def run(args: argparse.Namespace, ctx: dict[str, Any]) -> Callable[[], Any] | None: ...:
     port = getattr(args, "port", 8080) or 8080
     port = find_next_free_port_logic(port)
     print(f"Running container on port {port}")
@@ -274,7 +274,9 @@ Types (`type:`) only support Python builtins
 
 ### Script files
 
-Each script file must define a `def run(args: argparse.Namespace, ctx: dict[str, Any]) -> None` method.
+Each script file must define a
+`def run(args: argparse.Namespace, ctx: dict[str, Any]) -> Callable[[], Any] | None`
+method.
 
 Args is the namespace supplied by argparse (parsed with `parse_args`/`parse_known_args`).
 Any additional args can be found in `ctx['other_args']` when using `parse_known_args`.

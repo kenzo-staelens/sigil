@@ -33,3 +33,25 @@ cleanup with :mod:`atexit` in the root script.
 .. seealso::
 
    :doc:`../explanation/script-resolution`
+
+Clean up
+--------
+
+``run`` may return a teardown callable.
+
+.. code-block:: python
+
+   # scripts/root.py
+   def run(args, ctx):
+       ctx["db"] = db = connect(args.db)
+       return db.close
+
+Teardowns run in reverse order after all scripts have finished.
+
+If a script raises an exception, SystemExit or KeyboardInterrupt,
+already collected teardown scripts get executed
+after which the original exception gets propagated.
+
+.. warning::
+    Exceptions during teardown are not handled by sigil and may leave your environment
+    in a broken state.
