@@ -16,7 +16,7 @@ class Resolver:
         raw_config: dict[str, ParserConfig],
         dependencies: dependencies_type | None = None
     ) -> ParserConfig:
-        # build the tree starting at "root", then attack items until
+        # build the tree starting at "root", then attach items until
         # items can no longer be attached
         # note that this dictionary contains *references* to every resolved
         # object, therefore editing an object at the root of this dictionary

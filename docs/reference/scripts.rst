@@ -9,7 +9,7 @@ A script is a Python module with:
 
 ``args``
    the namespace from :mod:`argparse`, shared by all scripts of the run. Also
-   holds ``_sigil_internal_<name>`` keys.
+   holds ``_sigil_internal_<name>`` or ``_sigil_internal_<name>_<dest>`` keys.
 
 ``ctx``
    a plain dict created empty per run, containing ``other_args`` (list of
@@ -29,6 +29,7 @@ With the default :class:`~sigil.FilesystemScriptSource`:
   ``sys.path`` (once)
 
 Failure to import exits with ``MISSING_SCRIPT`` (9). Exceptions in ``run``
-propagate.
+are logged, collected teardown hooks run in reverse order, then the exception
+propagates.
 
 :class:`~sigil.models.SubcommandModule` is the typing stub for a loaded script.

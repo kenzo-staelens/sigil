@@ -64,17 +64,24 @@ class Parser:
         """
         loaded_command_names_config = set()
         valid_entries = {}
+        replacable = set()
         for key, item in loaded_config.items():
-            if (
-                (item.get('parent', None), item.get('name', None))
-                in loaded_command_names_config
-            ):
+            identifier = (item.get('parent', None), item.get('name', None))
+            if identifier in loaded_command_names_config:
+                if identifier in replacable:
+                    # hate how i have to next like this
+                    if item.get('load', True):
+                        valid_entries[key] = item
+                        replacable.remove(identifier)
+                    continue
                 _logger.warning(
                     f"{manifest_entry} [{key}] found duplicated command "
                     f"[{item.get('name')}] in parent command "
                     f"[{item.get('parent', None)}], ignoring"
                 )
             else:
+                if not item.get('load', True):
+                    replacable.add(identifier)
                 valid_entries[key] = item
             loaded_command_names_config.add(
                 (item.get('parent', None), item.get('name', None))

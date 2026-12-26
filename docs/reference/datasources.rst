@@ -12,8 +12,9 @@ Built in
    standard library :mod:`json`.
 
 Both resolve ``include`` globs relative to the config root, accept the legacy
-list manifest (with a ``FutureWarning``), exit with ``FILE_NOT_FOUND`` (1) for
-missing files and ``BAD_MANIFEST`` (4) for unparsable ones.
+list manifest (with a ``FutureWarning``). A missing manifest exits with
+``FILE_NOT_FOUND`` (1) and an unparsable one with ``BAD_MANIFEST`` (4). Missing
+or malformed *included* files are logged and skipped (when using the bundled datasources).
 
 ``REAL_SOURCES`` (in :mod:`sigil.datasource`) maps class names to the
 concrete datasources; the names are what ``depends`` long form and

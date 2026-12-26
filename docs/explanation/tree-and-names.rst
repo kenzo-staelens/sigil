@@ -55,6 +55,8 @@ How a command is found at run time
 argparse stores the chosen subcommand of each level in the namespace.
 Sigil gives each of those destinations a predictable name,
 ``_sigil_internal_<command name>``, and the :class:`~sigil.stages.ScriptLoader`
-walks the tree reading them. For the root the *root's* ``name`` is used. That is
-why ``dest`` is not an allowed command option and why a command name must not
-be confused with an argument of the same name.
+walks the tree reading them. For the root the *root's* ``name`` is used. Because
+the destination is derived from the name, a subcommand with the same name as its
+parent would collide with it. Give it a ``dest`` and its destination becomes
+``_sigil_internal_<command name>_<dest>``. For the same reason a command name
+must not be confused with an argument of the same name.

@@ -233,7 +233,7 @@ depends:
 | `load` | If `False` skips this command (or top level object) from being loaded into the command tree (default `True`) |
 | `requirements` | (Optional) List of pip requirements that this subcommand requires. |
 | `inherit` | standin for standard argparse parents. Attaches another parser (from another sigil) as parent, and runs that sigil's scripts too (see [Inheritance](#inheritance)). |
-| any other parser kwarg | except for `dest` (on command groups), `parents` and `formatter_class` they are all supported |
+| any other parser kwarg | except `parents` and `formatter_class` they are all supported |
 
 > [!NOTE]
 > this section contains only sigil-specific configurations, other argparse arguments still apply
@@ -289,6 +289,7 @@ A command uses the `script_dir` of the closest ancestor (or itself) that defines
 can switch directory by setting `script_dir` on its top command (see `examples/multi_script_dir`).
 
 You are still able to reference each subcommand from args via `args._sigil_internal_<command_name>`
+or `args._sigil_internal_<command_name>_<dest>` when dest is set.
 (`command_name` being the "name" parameter of your command, not it's key).
 
 ### Inheritance
@@ -315,8 +316,7 @@ The parent is a regular sigil, but its root must set `add_help: false` (argparse
 both parent and child to define `-h`).
 
 Inheriting also runs the parent's scripts, from the parent's own `script_dir` (relative to the
-parent's config root). They run **before** the inheriting command's own script, in this order:
-the parent's root script, then the script of the parent subcommand that was invoked.
+parent's config root). They run parent scripts first, then the node's script itself, **then** subcommands.
 
 ```text
 inherit_lib/        -> script1
@@ -326,7 +326,7 @@ inherit_lib/        -> script1
 cmd/                -> script4
   subcmd/           -> script5   (inherit: [inherit_lib])
 
-$ cmd subcmd inherit_lib_a      # runs script4, script1, script2, script5
+$ cmd subcmd inherit_lib_a      # runs script4, script1, script5, script2
 ```
 
 The parent's subcommands are merged with the inheriting command's own subcommands, so both can be

@@ -36,6 +36,15 @@ During a run
      - ``def run not missing or not callable``
      - :doc:`scripts`
    * - error
+     - ``Exception during running scripts, running teardown instead``
+     - a script's ``run`` raised; see :doc:`../how-to/share-state`
+   * - error
+     - ``exit during running scripts, running teardown instead``
+     - a script raised ``SystemExit`` or ``KeyboardInterrupt``; see :doc:`../how-to/share-state`
+   * - error
+     - ``failed to load file [<root>]<target>``
+     - :doc:`datasources`
+   * - error
      - ``failed to parse config '<key>', ignoring``
      - :doc:`commands`
    * - error
@@ -72,7 +81,7 @@ During a run
      - ``invalid dependency detected``
      - :doc:`manifest`
    * - error
-     - ``Could not open registry for reading, returnign empty.``
+     - ``Could not open registry for reading, returning empty.``
      - :doc:`../explanation/registry`
    * - error
      - ``Could not open registry for writing, skipping.``
@@ -96,7 +105,7 @@ During a run
      - ``last default <a> overridden with <b>``
      - :doc:`../how-to/default-subcommand`
    * - warning
-     - ``parser kwarg '<k>' unsupported, ignoring``
+     - ``parser kwarg '<k>' unsupported, ignoring`` (may add ``Did you mean 'parent'?``)
      - :doc:`commands`
    * - warning
      - ``unable to find builtin type '<t>', ignoring key 'type'``

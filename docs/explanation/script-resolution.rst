@@ -39,9 +39,11 @@ Failure
 -------
 
 If a script cannot be imported (missing file, exception during import, no
-``script_dir``) sigil logs it and exits with ``MISSING_SCRIPT`` (9). Exceptions
-raised *inside* ``run`` are not caught: they propagate like any Python error.
-Use :class:`SystemExit` to stop early with a message.
+``script_dir``) sigil logs it and exits with ``MISSING_SCRIPT`` (9).
+
+If ``run`` raises (including :class:`SystemExit` and :class:`KeyboardInterrupt`),
+sigil logs an error, stops running further scripts, runs the teardown callables
+collected so far in reverse order, and then re-raises the original exception.
 
 Subcommands you did not choose do not load at all, only the path the user took
 is imported.

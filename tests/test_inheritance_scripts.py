@@ -71,8 +71,8 @@ def app(tmp_path, lib):
 
 
 @pytest.mark.parametrize('lib_cmd, expected', [
-    ('inherit_lib_a', ['script4', 'script1', 'script2', 'script5']),
-    ('inherit_lib_b', ['script4', 'script1', 'script3', 'script5']),
+    ('inherit_lib_a', ['script4', 'script1', 'script5', 'script2']),
+    ('inherit_lib_b', ['script4', 'script1', 'script5', 'script3']),
 ])
 def test_inherited_scripts_run_in_order(app, capsys, lib_cmd, expected):
     # parent chain -> inherited (lib root, lib subcommand) -> own script

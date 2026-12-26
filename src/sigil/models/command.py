@@ -8,7 +8,7 @@ from .argument import Argument
 _logger = logging.getLogger(__name__)
 
 UNSUPPORTED_KWARGS = [
-    'dest',  # screws with loading scripts
+    # 'dest',  # screws with loading scripts
     'formatter_class', # is a class, not a string
     'parents',  # renamed
 ]
@@ -16,6 +16,7 @@ UNSUPPORTED_KWARGS = [
 @dataclass
 class ParserConfig:
     name: str
+    dest: str = ''
     script_dir: str | None = None # only for root
     known_args: bool = False  # whether to use parse_args, or parse_known_args
     # help is so uber-common that while yes it could go into
@@ -73,3 +74,9 @@ class ParserConfig:
             'load': source.get('load'),
             'parent': source.get('parent')
         }
+
+    @property
+    def dest_name(self):
+        if self.dest:
+            return f'{self.name}_{self.dest}'
+        return self.name

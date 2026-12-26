@@ -64,7 +64,7 @@ def test_arguments_unloaded_command_is_absent(capsys):
     # lib root -> chosen lib subcommand chain -> own script
     (['tools', 'doctor', 'fix'], [
         '[inherit_app] root', '[inherit_lib] root (config=config.toml)',
-        '[inherit_lib] doctor', '[inherit_lib] doctor fix', '[inherit_app] tools']),
+        '[inherit_app] tools', '[inherit_lib] doctor', '[inherit_lib] doctor fix',]),
     # own subcommand: lib root, own script, own subcommand
     (['tools', '--config', 'x.toml', 'hash', 'abc'], [
         '[inherit_app] root', '[inherit_lib] root (config=x.toml)',

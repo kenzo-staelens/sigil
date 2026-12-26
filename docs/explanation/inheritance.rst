@@ -24,12 +24,14 @@ When command ``C`` has ``inherit: [lib]``:
 Execution order
 ---------------
 
-Outermost first, inherited before inheriting:
+Outermost first. At the inheriting command C, the inherited root script runs
+before C's own script, and only then does the chosen subcommand run, whether
+that subcommand is inherited or C's own:
 
 .. code-block:: text
 
-   parent chain  →  inherited root script  →  inherited subcommand script
-                 →  C's own script          →  C's own chosen subcommand
+   parent chain  →  inherited root script  →  C's own script
+                 →  chosen subcommand (inherited or C's own)
 
 Example::
 
@@ -39,11 +41,11 @@ Example::
    cmd/             → script4
      subcmd/        → script5   (inherit: [lib])
 
-   $ cmd subcmd lib_a          # script4, script1, script2, script5
+   $ cmd subcmd lib_a          # script4, script1, script5, script2
 
-The inherited sigil's scripts run *before* the inheriting command's own so the
-inheriting command can rely on what they prepared in ``ctx``. The subcommands
-that belong to the inheriting command itself run *after* it, as usual.
+The inherited sigil's root script runs *before* the inheriting command's own so
+the inheriting command can rely on what it prepared in ``ctx``. Subcommands,
+inherited or not, run *after* the command that contains them, as usual.
 
 Chained inheritance works: a lib may inherit another lib. Its scripts are
 resolved from its own config root.

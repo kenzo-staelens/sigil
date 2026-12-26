@@ -408,3 +408,33 @@ def test_validate_project_flags_inherited_subcommand_clash(
 
     assert exc_info.value.code == 1
     assert "inherited subcommand 'calc' clashes" in capsys.readouterr().err
+
+
+def test_validate_project_unloaded_subtree_is_not_flagged(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Test that a load: false subtree is neither orphaned nor reported as clashing."""
+    project_root = _project(tmp_path / "mycli", {
+        "manifest.yml": "include:\n    - root.yml\n",
+        "root.yml": """
+root:
+  name: mycli
+  script_dir: scripts
+disabled:
+  name: disabled
+  parent: root
+  load: false
+child:
+  name: child
+  parent: disabled
+  help: child
+  script: child
+""",
+        "scripts/child.py": "",
+    })
+
+    with caplog.at_level(logging.WARNING):
+        validate_project(project_root)
+
+    assert not caplog.records

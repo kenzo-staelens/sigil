@@ -15,27 +15,15 @@ _logger = logging.getLogger(__name__)
 class ScriptLoader:
     def __init__(
         self,
-        config_root: Path | str | None,
-        script_source: ScriptSource | type[ScriptSource]
+        script_source: ScriptSource | type[ScriptSource],
+        root_parser: LibArgParser,
+        args: Namespace
     ):
-        if config_root is not None:
-            config_root = Path(config_root)
-        self.config_root = config_root
         if isinstance(script_source, type):
             script_source = script_source()
         self.script_source = script_source
-
-    def _get_next_parser_name(self, args: Namespace, target: str, parser: ParserConfig):
-        # get the name of the next subcommand
-        if target != 'root':
-            # normal case a subcommand just points to the next arg
-            _target = COMMAND_DEST_FMT % target
-        else:
-            # root is a special case because the top level parser
-            # is required to be called root (id, not name parameter)
-            # therefore root needs to grab the next part by name instead
-            _target = COMMAND_DEST_FMT % parser.name
-        return getattr(args, _target)
+        self.root_parser = root_parser
+        self.parser_args = args
 
     # get_scripts rewritten around merged subcommands.
     # An inheriting command has ONE subparsers action holding its own and the
@@ -48,38 +36,23 @@ class ScriptLoader:
             cls._has_subcommands(lib) for _, lib in node.inherited
         )
 
-    @classmethod
-    def _find_owner(cls, node: ParserConfig, name: str) -> ParserConfig | None:
-        # same precedence as Builder._collect_subcommands
-        if name in node.subparsers:
-            return node
-        for _, lib in node.inherited:
-            if owner := cls._find_owner(lib, name):
-                return owner
-        return None
-
     def _node_scripts(
         self,
-        args: Namespace,
-        root_parser: LibArgParser,
         node: ParserConfig,
         target: str,
         config_root: Path | str | None,
-        script_dir: str | None,
-        chosen: str | None,
-        owner: ParserConfig | None,
-    ) -> list[tuple[Path | str, str, str]]:
-        # order: inherited sigils (their script, their chosen subcommand),
-        # then this node's script, then this node's chosen subcommand
-        found_scripts = []
+        script_dir: str
+    ):
         script_dir = node.script_dir or script_dir
-
+        found_scripts = []
         for lib_root, lib in node.inherited:
-            found_scripts += self._node_scripts(
-                args, root_parser, lib, lib.name, lib_root,
-                None,  # never inherit script_dir across sigils
-                chosen, owner,
-            )
+            if not lib.script:
+                continue
+            found_scripts.append((
+                lib_root,
+                lib.script_dir,
+                lib.script
+            ))
 
         if node.script:
             if not script_dir:
@@ -90,39 +63,50 @@ class ScriptLoader:
                 )
                 sys.exit(ExitCodes.MISSING_SCRIPT.value)
             found_scripts.append((config_root, script_dir, node.script))
-
-        if chosen is not None and node is owner:
-            found_scripts += self.get_scripts(
-                args, chosen, root_parser, node.subparsers, config_root, script_dir,
-            )
         return found_scripts
 
     def get_scripts(
         self,
-        args: Namespace,
         target: str,
-        root_parser: LibArgParser,
         data: dict[str, ParserConfig],
         config_root: Path | str | None = None,
         script_dir: str | None = None,
-    ) -> list[tuple[Path | str, str, str]]:  # (config_root, dir, script)
-        config_root = config_root or self.config_root
+    ):
         node: ParserConfig = data[target]
 
-        chosen = owner = None
+        chosen = None
         if self._has_subcommands(node):
-            chosen = self._get_next_parser_name(args, target, node)
+            chosen = getattr(self.parser_args, COMMAND_DEST_FMT % node.dest_name, None)
             if chosen is None:
                 # if subcommands exist but no subcommand is used print help instead
                 with contextlib.suppress(SystemExit):
                     # we're running our own exit code
-                    root_parser.parse_args(sys.argv[1:] + ['--help'])
+                    self.root_parser.parse_args(sys.argv[1:] + ['--help'])
                 sys.exit(ExitCodes.BAD_COMMAND.value)  # nothing to do here
-            owner = self._find_owner(node, chosen)
-
-        return self._node_scripts(
-            args, root_parser, node, target, config_root, script_dir, chosen, owner
+        found = self._node_scripts(
+            node,
+            target,
+            config_root,
+            script_dir
         )
+
+        next_node_path, next_node = self._get_next_node(node, chosen)
+        if next_node:
+            found += self.get_scripts(
+                chosen,
+                next_node.subparsers,
+                next_node_path or config_root,
+                next_node.script_dir or script_dir
+            )
+        return found
+
+    def _get_next_node(self, node: ParserConfig, chosen: str):
+        if chosen in node.subparsers:
+            return None, node
+        for lib_root, lib in node.inherited:
+            if self._get_next_node(lib, chosen)[1]:
+                return lib_root, lib
+        return None, None
 
     def _load_scripts(self, script_targets) -> list:
         modules = []

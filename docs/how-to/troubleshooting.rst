@@ -40,8 +40,8 @@ full list.
    * - ``unable to find builtin type 'x'``
      - ``type`` must name a Python builtin (``int``, ``float``, ...).
    * - ``parser kwarg 'parents' unsupported``
-     - use ``inherit`` to attach other sigils. ``dest`` and ``formatter_class``
-       are also not available.
+     - use ``inherit`` to attach other sigils. ``formatter_class`` is
+       also not available.
    * - Help is printed instead of running anything
      - the command has subcommands and none was given. Add a
        :doc:`default <default-subcommand>` or choose one.

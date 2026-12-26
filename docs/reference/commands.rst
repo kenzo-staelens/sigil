@@ -51,14 +51,18 @@ Fields
      - root
      - ``true``: ``parse_known_args``, leftovers in ``ctx['other_args']``.
        Default ``false``.
+   * - ``dest``
+     - all
+     - Suffix for the internal destination (see below). Set it when a
+       subcommand has the same ``name`` as its parent, so the two do not share
+       a destination and every script runs.
    * - anything else
      - all
      - Passed to :class:`argparse.ArgumentParser` (``description``, ``epilog``,
        ``add_help``, ``aliases``, ...).
 
-Not accepted: ``dest`` (sigil owns it), ``formatter_class`` (not
-serialisable) and ``parents`` (use ``inherit``). They are ignored with a
-warning.
+Not accepted: ``formatter_class`` (not serialisable) and ``parents`` (use
+``inherit``). They are ignored with a warning.
 
 A command without ``name`` is dropped with an error.
 
@@ -76,3 +80,5 @@ Internal destination
 
 The chosen subcommand of each command is stored in
 ``args._sigil_internal_<command name>`` (the root uses the root's ``name``).
+When the command sets ``dest``, it is
+``args._sigil_internal_<command name>_<dest>`` instead.

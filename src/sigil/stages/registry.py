@@ -35,7 +35,7 @@ class Registry:
     def read_registry(self) -> dict[str, str]:
         registry = {}
         if not os.access(self.registry_path, os.R_OK):
-            logger.error('Could not open registry for reading, returnign empty.')
+            logger.error('Could not open registry for reading, returning empty.')
             return registry
         with open(self.registry_path) as f:
             for line in f.readlines():
@@ -68,6 +68,7 @@ class Registry:
     def remove_registry(self, name: str) -> bool:
         if not os.access(self.registry_path, os.W_OK):
             logger.error('Could not open registry for writing, skipping.')
+            return False
         lines = self.registry_path.read_text().splitlines()
         kept = [line for line in lines if line.split(':', maxsplit=1)[0] != name]
         self.registry_path.write_text(''.join(f'{line}\n' for line in kept))

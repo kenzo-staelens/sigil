@@ -69,7 +69,7 @@ def app(tmp_path, lib):
     # own subcommand: inherited root script, own script, own subcommand
     (['calc', 'add', '1'], ['app_root', 'lib_root', 'calc', 'add']),
     # inherited subcommand: inherited root, inherited subcommand, own script
-    (['calc', 'test'], ['app_root', 'lib_root', 'lib_test', 'calc']),
+    (['calc', 'test'], ['app_root', 'lib_root', 'calc', 'lib_test']),
     # inherited args still available next to the subcommands
     (['calc', '--verbose', 'add', '1'], ['app_root', 'lib_root', 'calc', 'add']),
 ])
@@ -77,4 +77,5 @@ def test_own_and_inherited_subcommands_both_work(app, capsys, argv, expected):
     with patch.object(sys, 'argv', ['app', *argv]):
         run_from_config(str(app), YmlSource)
 
-    assert capsys.readouterr().out.split() == expected
+    cap = capsys.readouterr().out.split()
+    assert cap == expected

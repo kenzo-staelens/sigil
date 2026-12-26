@@ -1,4 +1,6 @@
+import contextlib
 import json
+import re
 import sys
 from unittest.mock import patch
 
@@ -131,8 +133,10 @@ def test_script_loader_no_subcommand(capsys):
     # get_scripts will print help and sys.exit
     with pytest.raises(SystemExit):
         ScriptLoader(
-            None, FilesystemScriptSource
-        ).get_scripts(args, "root", parser, data)
+            FilesystemScriptSource,
+            parser,
+            args
+        ).get_scripts("root", data, None)
     captured = capsys.readouterr()
     assert "usage:" in captured.out or "usage:" in captured.err
 
@@ -232,3 +236,135 @@ def test_nested_default_subcommand(argv):
 
     assert args == Builder.build(root).parse_args(['db', 'status'])
     assert args.format == 'text'
+
+
+def _app(tmp_path, commands, scripts=('kept', 'off', 'child', 'outer', 'inner')):
+    """Write an app project with one print-your-name script per name."""
+    (tmp_path / 'manifest.yml').write_text(yaml.dump({'include': ['cmds.yml']}))
+    (tmp_path / 'cmds.yml').write_text(yaml.dump(commands))
+    (tmp_path / 'scripts').mkdir()
+    for name in scripts:
+        (tmp_path / 'scripts' / f'{name}.py').write_text(
+            f'def run(args, ctx):\n    print("{name}")\n'
+        )
+    return tmp_path
+
+
+def _run_app(path, *argv):
+    with patch.object(sys, 'argv', ['app', *argv]):
+        run_from_config(path, YmlSource)
+
+
+def _same_name_commands(inner_dest):
+    inner = {'name': 'user', 'parent': 'outer', 'help': 'h', 'script': 'inner'}
+    if inner_dest:
+        inner['dest'] = inner_dest
+    return {
+        'root': {'name': 'app', 'script_dir': 'scripts'},
+        'outer': {'name': 'user', 'parent': 'root', 'help': 'h', 'script': 'outer'},
+        'inner': inner,
+        'leaf': {'name': 'leaf', 'parent': 'inner', 'help': 'h', 'script': 'kept'},
+    }
+
+
+def test_same_name_subcommand_with_dest_runs_all_scripts(tmp_path, capsys):
+    path = _app(tmp_path, _same_name_commands('inner'))
+
+    _run_app(path, 'user', 'user', 'leaf')
+
+    assert capsys.readouterr().out.split() == ['outer', 'inner', 'kept']
+
+
+def test_same_name_subcommand_without_dest_collides(tmp_path, capsys):
+    """Documents why dest exists: both levels share one destination."""
+    path = _app(tmp_path, _same_name_commands(None))
+
+    with contextlib.suppress(SystemExit):
+        _run_app(path, 'user', 'user', 'leaf')
+
+    assert capsys.readouterr().out.split() != ['outer', 'inner', 'kept']
+
+
+UNLOADED_COMMANDS = {
+    'root': {'name': 'app', 'script_dir': 'scripts'},
+    'kept': {'name': 'kept', 'parent': 'root', 'help': 'h', 'script': 'kept'},
+    'off': {
+        'name': 'off', 'parent': 'root', 'help': 'h', 'script': 'off',
+        'load': False,
+    },
+    'off_child': {'name': 'child', 'parent': 'off', 'help': 'h', 'script': 'child'},
+    'off_grandchild': {
+        'name': 'grandchild', 'parent': 'off_child', 'help': 'h', 'script': 'child',
+    },
+}
+
+
+def test_loaded_sibling_of_unloaded_command_runs(tmp_path, capsys):
+    path = _app(tmp_path, UNLOADED_COMMANDS)
+
+    _run_app(path, 'kept')
+
+    assert capsys.readouterr().out.split() == ['kept']
+
+
+@pytest.mark.parametrize(
+    'argv',
+    [['off'], ['off', 'child'], ['off', 'child', 'grandchild']]
+)
+def test_unloaded_command_and_descendants_are_not_runnable(tmp_path, capsys, argv):
+    path = _app(tmp_path, UNLOADED_COMMANDS)
+
+    with pytest.raises(SystemExit) as info:
+        _run_app(path, *argv)
+
+    captured = capsys.readouterr()
+    assert info.value.code == 2  # argparse: invalid choice
+    assert 'invalid choice' in captured.err
+    assert captured.out == ''
+
+
+def test_unloaded_command_is_hidden_from_help(tmp_path, capsys):
+    path = _app(tmp_path, UNLOADED_COMMANDS)
+
+    with pytest.raises(SystemExit):
+        _run_app(path, '--help')
+
+    out = capsys.readouterr().out
+    assert 'kept' in out
+    assert not re.search(r'\boff\b', out)
+
+
+def test_unloaded_command_definition_is_truncated(tmp_path, caplog):
+    """Test that an unloaded command's other keys are never validated."""
+    commands = {
+        **UNLOADED_COMMANDS,
+        'off': {
+            'name': 'off', 'parent': 'root', 'load': False,
+            'args': 'not a valid argument list',
+        },
+    }
+    path = _app(tmp_path, commands)
+
+    with caplog.at_level('WARNING'):
+        _run_app(path, 'kept')
+
+    assert 'invalid argument definition' not in caplog.text
+
+
+def test_duplicate_key_after_unloaded_entry_is_ignored(tmp_path, caplog):
+    """Test that a later include cannot re-enable an unloaded key."""
+    (tmp_path / 'manifest.yml').write_text(
+        yaml.dump({'include': ['a.yml', 'b.yml']})
+    )
+    (tmp_path / 'a.yml').write_text(yaml.dump({
+        'root': {'name': 'app', 'script_dir': 'scripts'},
+        'cmd': {'name': 'cmd', 'parent': 'root', 'load': False},
+    }))
+    (tmp_path / 'b.yml').write_text(yaml.dump({
+        'cmd': {'name': 'cmd', 'parent': 'root', 'help': 'h', 'script': 'kept'},
+    }))
+
+    with caplog.at_level('WARNING'), pytest.raises(SystemExit):
+        _run_app(tmp_path, 'cmd')
+
+    assert 'already defined, ignoring' in caplog.text

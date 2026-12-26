@@ -26,18 +26,8 @@ exits with code 1 and prints the message). Later scripts do not run.
 Clean up
 --------
 
-There is no teardown hook. If a script opens something that must close, put a
-``try/finally`` around the work in the script that owns it, or register
-cleanup with :mod:`atexit` in the root script.
-
-.. seealso::
-
-   :doc:`../explanation/script-resolution`
-
-Clean up
---------
-
-``run`` may return a teardown callable.
+If a script opens something that must close, have ``run`` return a teardown
+callable.
 
 .. code-block:: python
 
@@ -55,3 +45,7 @@ after which the original exception gets propagated.
 .. warning::
     Exceptions during teardown are not handled by sigil and may leave your environment
     in a broken state.
+
+.. seealso::
+
+   :doc:`../explanation/script-resolution`

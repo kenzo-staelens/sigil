@@ -39,8 +39,8 @@ def run_from_config(
         args = parser.parse_args()
 
 
-    scriptloader = ScriptLoader(config_root, script_source)
-    scripts = scriptloader.get_scripts(args, 'root', parser, {'root': resolved})
+    scriptloader = ScriptLoader(script_source, parser, args)
+    scripts = scriptloader.get_scripts('root', {'root': resolved}, config_root)
     scriptloader.run_scripts(scripts, args, execution_context)
 
 def load_from_config(

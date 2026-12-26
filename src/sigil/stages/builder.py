@@ -24,7 +24,7 @@ class Builder:
         subcommands = cls._collect_subcommands(parser_data)
         if subcommands:
             argparse_group = base_parser.add_subparsers(
-                dest=COMMAND_DEST_FMT % parser_data.name,
+                dest=COMMAND_DEST_FMT % parser_data.dest_name,
                 title='subcommands',
             )
             last_default = None  # find the last default
@@ -36,7 +36,7 @@ class Builder:
                         help=subcommand.help,
                         **subcommand.parser_kwargs,
                     )
-                    setattr(argparser, META_NAME_FIELD, subcommand.name)
+                    setattr(argparser, META_NAME_FIELD, subcommand.dest_name)
                     if hasattr(base_parser, META_NAME_FIELD):
                         argparser.set_defaults(**{
                             COMMAND_DEST_FMT % getattr(base_parser, META_NAME_FIELD):

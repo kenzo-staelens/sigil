@@ -46,7 +46,7 @@ Consumer
 
 ``mycli tools doctor`` and ``mycli tools hash`` now both exist under
 ``tools``. For ``mycli tools doctor`` the scripts run as
-``lib/root``, ``lib/doctor``, ``tools``, in that order; for ``mycli tools hash``
+``lib/root``, ``tools``, ``lib/doctor``, in that order; for ``mycli tools hash``
 as ``lib/root``, ``tools``, ``tools_hash``.
 
 To see it, run ``examples/inherit_lib`` through ``sigil link`` and then

@@ -42,3 +42,19 @@ def test_yaml_reader_load_ignore(tmp_path):
 
     assert "kept" in resolved.subparsers
     assert "ignored" not in resolved.subparsers
+
+
+def test_resolver_unloaded_subtree_is_not_orphaned(caplog):
+    """Test that descendants of a load: False command are dropped silently."""
+    config = {
+        "root": ParserConfig.factory(name="root"),
+        "off": ParserConfig.factory(name="off", load=False, parent="root"),
+        "child": ParserConfig.factory(name="child", parent="off"),
+        "grandchild": ParserConfig.factory(name="grandchild", parent="child"),
+    }
+    resolver = Resolver()
+    with caplog.at_level("WARNING"):
+        root = resolver.resolve_inheritance(config)
+
+    assert root.subparsers == {}
+    assert "orphaned" not in caplog.text

@@ -10,6 +10,8 @@
 - Allowed non-builtin types for arguments if the datasource can properly convert them
 - Added optional teardown hooks to runnable scripts
 - Added compose-docs devtool to locally host documentation
+- Added support for dest on commands such that subcommands with the same name as parent correctly run scripts
+  scripts wanting access to that renamed command may access them with `_sigil_internal_%s_%s` % (name, dest)
 
 ### Changed
 
@@ -32,6 +34,7 @@ Update any custom datasources you have in accordance with these updates
 - Fixed an error when attempting to write registry without permissions
 - Fixed an error when a default subcommand with required (defaulted) arguments
   was invoked implicitly
+- Fixed a bug/incorrect implementation of script execution order
 
 ## [1.7.1] - 21/12/2026
 
