@@ -21,7 +21,7 @@ class JSONSource(DataSource):
     def read(self, root_path: Path | str, filename: str) -> Any:
         if isinstance(root_path, str):
             root_path = Path(root_path)
-        target = root_path/filename
+        target = root_path / filename
         try:
             with open(target) as f:
                 return json.load(f)
@@ -29,7 +29,7 @@ class JSONSource(DataSource):
             _logger.error(f"file '{target}' not found")
             sys.exit(ExitCodes.FILE_NOT_FOUND.value)
         except json.JSONDecodeError as e:
-            _logger.error(f"malformed json file ({target})\n  {e}")
+            _logger.error(f'malformed json file ({target})\n  {e}')
             sys.exit(ExitCodes.BAD_MANIFEST.value)
         except PermissionError:
             _logger.error(f'Permissionerror while opening {target}')
@@ -52,10 +52,12 @@ class JSONSource(DataSource):
             root_path = Path(root_path)
         res_manifest = []
         # prevent key: none from crashing
-        for line in (manifest.get('include') or []):
-
+        for line in manifest.get('include') or []:
             res_manifest = itertools.chain(
                 res_manifest,
-                expandpath(root_path, Path(line))
+                expandpath(
+                    root_path,
+                    Path(line),
+                ),
             )
         return list(res_manifest)

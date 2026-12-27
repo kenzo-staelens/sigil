@@ -3,5 +3,5 @@ from .script_source import ScriptSource
 
 __all__ = [
     'FilesystemScriptSource',
-    'ScriptSource'
+    'ScriptSource',
 ]

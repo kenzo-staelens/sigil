@@ -22,11 +22,14 @@ def _make_sigil(root: Path, root_def: dict, depends=None, extra=None) -> Path:
 
 @pytest.fixture
 def lib(tmp_path):
-    path = _make_sigil(tmp_path / 'lib', {
-        'name': 'lib',
-        'add_help': False,  # argparse rule: parents must not add -h
-        'args': [{'name': '--verbose', 'action': 'store_true'}],
-    })
+    path = _make_sigil(
+        tmp_path / 'lib',
+        {
+            'name': 'lib',
+            'add_help': False,  # argparse rule: parents must not add -h
+            'args': [{'name': '--verbose', 'action': 'store_true'}],
+        },
+    )
     Registry().write_registry('lib', path)
     return path
 
@@ -34,8 +37,11 @@ def lib(tmp_path):
 def test_inherit_pulls_dependency_args_into_root(tmp_path, lib):
     app = _make_sigil(
         tmp_path / 'app',
-        {'name': 'app', 'inherit': ['lib'],
-         'args': [{'name': '--own', 'default': 'x'}]},
+        {
+            'name': 'app',
+            'inherit': ['lib'],
+            'args': [{'name': '--own', 'default': 'x'}],
+        },
         depends=['lib'],
     )
 
@@ -85,8 +91,7 @@ def test_unregistered_dependency_exits(tmp_path):
 def test_run_from_config_with_inherited_arg(tmp_path, lib, capsys):
     app = _make_sigil(
         tmp_path / 'app',
-        {'name': 'app', 'script_dir': 'scripts', 'script': 'main',
-         'inherit': ['lib']},
+        {'name': 'app', 'script_dir': 'scripts', 'script': 'main', 'inherit': ['lib']},
         depends=['lib'],
     )
     (app / 'scripts').mkdir()
@@ -105,11 +110,15 @@ def test_inherit_pulls_dependency_args_into_subcommand(tmp_path, lib):
         tmp_path / 'app',
         {'name': 'app'},
         depends=['lib'],
-        extra={'sub': {
-            'name': 'sub', 'parent': 'root', 'help': 'sub',
-            'inherit': ['lib'],
-            'args': [{'name': '--own', 'default': 'x'}],
-        }},
+        extra={
+            'sub': {
+                'name': 'sub',
+                'parent': 'root',
+                'help': 'sub',
+                'inherit': ['lib'],
+                'args': [{'name': '--own', 'default': 'x'}],
+            }
+        },
     )
 
     resolved, parser = load_from_config(app, YmlSource)

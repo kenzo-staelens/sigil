@@ -3,6 +3,7 @@ from importlib.metadata import entry_points
 
 try:
     import argcomplete  # type: ignore
+
     USE_ARGCOMPLETE = True
 except ImportError:
     USE_ARGCOMPLETE = False
@@ -19,15 +20,15 @@ def main():
         '--datasource',
         default='YmlSource' if 'YmlSource' in REAL_SOURCES else 'JSONSource',
         choices=REAL_SOURCES.keys(),
-        help='datasource for sigil tools, default to YmlSource or JSONSource'
+        help='datasource for sigil tools, default to YmlSource or JSONSource',
     )
-    sub = parser.add_subparsers(title="subcommands", dest='command')
+    sub = parser.add_subparsers(title='subcommands', dest='command')
     for ep in entry_points(group='sigil.tools'):
         ep.load()  # importing registers the commands
     for fn in REGISTER_CALLABLES:
         fn(sub)
     if USE_ARGCOMPLETE:
-        argcomplete.autocomplete(parser) # type: ignore
+        argcomplete.autocomplete(parser)  # type: ignore
 
     args = parser.parse_args()
     if args.command not in COMMAND_REGISTRY:
@@ -36,5 +37,5 @@ def main():
     COMMAND_REGISTRY[args.command](args)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

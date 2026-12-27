@@ -13,6 +13,7 @@ from .util import get_datasource, registers
 # small helper to capture logs from in the guts of sigil
 class WarningCollector(logging.Handler):
     """A handler that stores all records at WARNING level or above."""
+
     def __init__(self):
         super().__init__()
         self.messages = []
@@ -21,6 +22,7 @@ class WarningCollector(logging.Handler):
         # Only store messages (you could also filter by level here)
         if record.levelno >= logging.INFO:
             self.messages.append(record)
+
 
 @contextlib.contextmanager
 def capture_package_warnings(package_name):
@@ -39,6 +41,7 @@ def capture_package_warnings(package_name):
         yield collector
     finally:
         package_logger.removeHandler(collector)
+
 
 # might as well use a logger and have cleaner counting logic
 _logger = logging.getLogger(__name__)
@@ -79,7 +82,7 @@ def _check_script_dirs(raw, projectpath):
     for c_id, command_def in raw.items():
         if not command_def.script_dir:
             continue
-        if (projectpath/command_def.script_dir).is_dir():
+        if (projectpath / command_def.script_dir).is_dir():
             continue
         if c_id == 'root':
             _logger.warning('script_dir may be missing or unreachable')
@@ -100,24 +103,21 @@ def _check_commands(raw, projectpath):
         if not script_dir:
             _logger.warning(f'script defined on "{c_id}" but no script dir defined')
         elif (
-            (projectpath/script_dir).is_dir()  # a missing dir is already warned about
-            and not (projectpath/script_dir/f'{command_def.script}.py').exists()
+            (projectpath / script_dir).is_dir()  # a missing dir is already warned about
+            and not (projectpath / script_dir / f'{command_def.script}.py').exists()
         ):
             _logger.warning(
-                f'script "{command_def.script}" defined on '
-                f'command "{c_id}" not found'
+                f'script "{command_def.script}" defined on command "{c_id}" not found'
             )
 
 
 # actual validation logging
 def _validate_project(
-    projectroot,
-    datasource_name='YmlSource',
-    manifest_filename='manifest.yml'
+    projectroot, datasource_name='YmlSource', manifest_filename='manifest.yml'
 ):
     projectpath = Path(projectroot)
 
-    if not (projectpath/manifest_filename).exists():
+    if not (projectpath / manifest_filename).exists():
         _logger.error('missing manifest, aborting.')
         # we don't actually need to exit because
         # this tool catches systemexit
@@ -142,22 +142,17 @@ def _validate_project(
     _check_script_dirs(raw, projectpath)
     _check_commands(raw, projectpath)
 
+
 # exit code wrapper
 # validation partially happens deep in the guts of sigil,
 # this caputures all validation logs, counts and converts to exit code
 def validate_project(
-    projectroot,
-    datasource_name='YmlSource',
-    manifest_filename='manifest.yml'
+    projectroot, datasource_name='YmlSource', manifest_filename='manifest.yml'
 ):
     package_name = __name__.split('.', 1)[0]
     with capture_package_warnings(package_name) as collector:
         try:
-            _validate_project(
-                projectroot,
-                datasource_name,
-                manifest_filename
-            )
+            _validate_project(projectroot, datasource_name, manifest_filename)
         except SystemExit:  # special case to not hard exit
             pass
 
@@ -165,7 +160,7 @@ def validate_project(
     warnings = [r for r in collector.messages if r.levelno == logging.WARNING]
 
     for rec in collector.messages:
-        print(f"{rec.levelname}: {rec.getMessage()}", file=sys.stderr)
+        print(f'{rec.levelname}: {rec.getMessage()}', file=sys.stderr)
 
     error_count = len(errors)
     warning_count = len(warnings)
@@ -174,17 +169,16 @@ def validate_project(
         print(
             f'Validation failed with {error_count} error(s) '
             f'and {warning_count} warning(s).',
-            file=sys.stderr
+            file=sys.stderr,
         )
         sys.exit(2)
     elif warning_count > 0:
         print(
-            f"Validation had {warning_count} warning(s) (no errors).",
-            file=sys.stderr
+            f'Validation had {warning_count} warning(s) (no errors).', file=sys.stderr
         )
         sys.exit(1)
     else:
-        print("Validation passed successfully.", file=sys.stderr)
+        print('Validation passed successfully.', file=sys.stderr)
 
 
 @registers('validate', 'validate structure of a sigil')
@@ -198,6 +192,6 @@ def add_sigil_validate(command: argparse.ArgumentParser):
     command.add_argument(
         '--manifest',
         help="manifest filename, default 'manifest.yml'",
-        default='manifest.yml'
+        default='manifest.yml',
     )
     return lambda args: validate_project(args.path, args.datasource, args.manifest)

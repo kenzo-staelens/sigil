@@ -12,12 +12,13 @@ from .builder import COMMAND_DEST_FMT
 
 _logger = logging.getLogger(__name__)
 
+
 class ScriptLoader:
     def __init__(
         self,
         script_source: ScriptSource | type[ScriptSource],
         root_parser: LibArgParser,
-        args: Namespace
+        args: Namespace,
     ):
         if isinstance(script_source, type):
             script_source = script_source()
@@ -41,18 +42,14 @@ class ScriptLoader:
         node: ParserConfig,
         target: str,
         config_root: Path | str | None,
-        script_dir: str
+        script_dir: str,
     ):
         script_dir = node.script_dir or script_dir
         found_scripts = []
         for lib_root, lib in node.inherited:
             if not lib.script:
                 continue
-            found_scripts.append((
-                lib_root,
-                lib.script_dir,
-                lib.script
-            ))
+            found_scripts.append((lib_root, lib.script_dir, lib.script))
 
         if node.script:
             if not script_dir:
@@ -83,12 +80,7 @@ class ScriptLoader:
                     # we're running our own exit code
                     self.root_parser.parse_args(sys.argv[1:] + ['--help'])
                 sys.exit(ExitCodes.BAD_COMMAND.value)  # nothing to do here
-        found = self._node_scripts(
-            node,
-            target,
-            config_root,
-            script_dir
-        )
+        found = self._node_scripts(node, target, config_root, script_dir)
 
         next_node_path, next_node = self._get_next_node(node, chosen)
         if next_node:
@@ -96,7 +88,7 @@ class ScriptLoader:
                 chosen,
                 next_node.subparsers,
                 next_node_path or config_root,
-                next_node.script_dir or script_dir
+                next_node.script_dir or script_dir,
             )
         return found
 
@@ -120,11 +112,7 @@ class ScriptLoader:
         modules = []
         for root, dir_, script in script_targets:
             try:
-                module = self.script_source.import_module(
-                    root,
-                    dir_,
-                    script
-                )
+                module = self.script_source.import_module(root, dir_, script)
                 if not module:
                     continue
             except Exception as e:

@@ -6,12 +6,10 @@ from sigil.cli_tools.util import COMMAND_REGISTRY, REGISTER_CALLABLES, get_datas
 from sigil.models import ExitCodes
 
 
-def test_cli_util(
-    capsys: pytest.CaptureFixture
-) -> None:
+def test_cli_util(capsys: pytest.CaptureFixture) -> None:
     parser = argparse.ArgumentParser(prog='sigil')
     parser.add_argument('--version', action='version', version='Sigil x.x.x')
-    sub = parser.add_subparsers(title="subcommands", dest='command')
+    sub = parser.add_subparsers(title='subcommands', dest='command')
 
     expect_callables = {
         'add_sigil_init',
@@ -22,9 +20,9 @@ def test_cli_util(
         'add_sigil_link',
     }
 
-    found_callables ={x.__name__ for x in REGISTER_CALLABLES}
+    found_callables = {x.__name__ for x in REGISTER_CALLABLES}
     # find all callables, ignore plugged from other modules
-    assert (found_callables&expect_callables) == expect_callables
+    assert (found_callables & expect_callables) == expect_callables
     for fn in REGISTER_CALLABLES:
         fn(sub)
 
@@ -34,9 +32,10 @@ def test_cli_util(
 
     # # Act & Assert: should not raise or exit
     captured = capsys.readouterr().out.strip()
-    print('xxx',captured)
+    print('xxx', captured)
     for k in COMMAND_REGISTRY.keys():
         assert k in captured
+
 
 def test_unknown_datasource_exits_with_code(capsys):
     with pytest.raises(SystemExit) as e:

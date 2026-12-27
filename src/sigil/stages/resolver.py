@@ -9,12 +9,13 @@ _logger = logging.getLogger(__name__)
 
 dependencies_type: TypeAlias = dict[str, tuple[ParserConfig, LibArgParser, str]]
 
+
 class Resolver:
     @classmethod
     def resolve_inheritance(
         cls,
         raw_config: dict[str, ParserConfig],
-        dependencies: dependencies_type | None = None
+        dependencies: dependencies_type | None = None,
     ) -> ParserConfig:
         # build the tree starting at "root", then attach items until
         # items can no longer be attached
@@ -36,7 +37,7 @@ class Resolver:
         resolved['root'] = raw_config['root']
 
         while changed:
-            changed = False # stays false unless something is attached
+            changed = False  # stays false unless something is attached
             for internal_id, config_item in raw_config.items():
                 if cls._attach_config(
                     internal_id,
@@ -47,16 +48,14 @@ class Resolver:
                     changed = True
 
         # log unattached items:
-        for item in (raw_config.keys() - resolved.keys()):
+        for item in raw_config.keys() - resolved.keys():
             _logger.warning(f'Command {item} may be orphaned')
 
         return resolved['root']  # one "root" is required
 
     @classmethod
     def _attach_dependencies(
-        cls,
-        config_item: ParserConfig,
-        dependencies: dependencies_type
+        cls, config_item: ParserConfig, dependencies: dependencies_type
     ):
         # attach live dependencies for builder
         for name in config_item.inherit:
@@ -67,10 +66,7 @@ class Resolver:
                 config_item.inherited.append((dep[2], dep[0]))
                 config_item.parents.append(dep[1])
             else:
-                _logger.warning(
-                    'inherited parser %s was not found, ignoring.',
-                    name
-                )
+                _logger.warning('inherited parser %s was not found, ignoring.', name)
 
     @classmethod
     def _attach_config(
@@ -80,7 +76,7 @@ class Resolver:
         config_item: ParserConfig,
         dependencies: dependencies_type,
     ) -> bool:
-        if internal_id in resolved: # already resolved, "del" is dangerous
+        if internal_id in resolved:  # already resolved, "del" is dangerous
             return False
 
         parent = config_item.parent
@@ -97,10 +93,10 @@ class Resolver:
             # so we can still warn on actual orphans
             # while ignoring intentionally disabled objects
             subparsers = resolved[parent].subparsers
-            subparsers[config_item.name]= config_item
+            subparsers[config_item.name] = config_item
             resolved[parent].subparsers = subparsers
         else:
-            _logger.info(f"{internal_id} marked as unloaded, ignoring tree")
+            _logger.info(f'{internal_id} marked as unloaded, ignoring tree')
             # no continue as we still need to register the key
             # such that it's children don't cause warnings
         resolved[internal_id] = config_item
@@ -127,6 +123,8 @@ class Resolver:
             # args-only parser as argparse parent (see Builder.build_parent)
             resolved, _ = load_from_config(registry[dep], datasource)
             dependency_parsers[dep] = (
-                resolved, Builder.build_parent(resolved), registry[dep]
+                resolved,
+                Builder.build_parent(resolved),
+                registry[dep],
             )
         return dependency_parsers

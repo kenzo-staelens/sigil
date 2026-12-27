@@ -5,7 +5,7 @@
 import glob
 from os.path import basename, dirname, isfile, join
 
-modules = glob.glob(join(dirname(__file__), "*.py"))
+modules = glob.glob(join(dirname(__file__), '*.py'))
 
 __all__ = []
 for mod in modules:
@@ -19,4 +19,3 @@ for mod in modules:
     base = basename(mod)[:-3]
     imported = __import__(f'{__name__}.{base}', globals(), locals())
     __all__.append(base)
-

@@ -13,6 +13,7 @@ from .helper import expandpath
 
 _logger = logging.getLogger(__name__)
 
+
 # base defines abstract as not-classmethod
 # though instantiation is not a requirement
 # if you don't need instance data, classmethods are fine too
@@ -20,7 +21,7 @@ class YmlSource(DataSource):
     def read(self, root_path: Path | str, filename: str) -> Any:
         if isinstance(root_path, str):
             root_path = Path(root_path)
-        target = root_path/filename
+        target = root_path / filename
         try:
             with open(target) as f:
                 return yaml.load(f.read(), Loader=yaml.SafeLoader)
@@ -28,7 +29,7 @@ class YmlSource(DataSource):
             _logger.error(f"file '{target}' not found")
             sys.exit(ExitCodes.FILE_NOT_FOUND.value)
         except yaml.error.YAMLError as e:
-            _logger.error(f"malformed yaml file ({target})\n  {e}")
+            _logger.error(f'malformed yaml file ({target})\n  {e}')
             sys.exit(ExitCodes.BAD_MANIFEST.value)
         except PermissionError:
             _logger.error(f'Permissionerror while opening {target}')
@@ -46,17 +47,17 @@ class YmlSource(DataSource):
             _logger.error(f'failed to load file [{str(root_path)}]{target}\n  {e}')
             return None
 
-
     def read_includes(self, root_path: Path | str, manifest: dict) -> list:
         if isinstance(root_path, str):
             root_path = Path(root_path)
         res_manifest = []
         # prevent key: none from crashing
-        for line in (manifest.get('include') or []):
-
+        for line in manifest.get('include') or []:
             res_manifest = itertools.chain(
                 res_manifest,
-                expandpath(root_path, Path(line))
+                expandpath(
+                    root_path,
+                    Path(line),
+                ),
             )
         return list(res_manifest)
-

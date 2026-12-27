@@ -9,10 +9,11 @@ from sigil.models import Argument, ExitCodes, ParserConfig
 
 _logger = logging.getLogger(__name__)
 
+
 # This class converts raw data to dataclasses
 # it takes a datasource class to interface with any desired IO
 class Parser:
-    def __init__(self, datasource: DataSource | type[DataSource]): # type: ignore
+    def __init__(self, datasource: DataSource | type[DataSource]):  # type: ignore
         # NOTE: allows accepting datasource classes
         # but leaves option open for user-instantiated objects
         if isinstance(datasource, type):
@@ -24,8 +25,8 @@ class Parser:
         cls,
         loaded_entry: dict[str, Any],
         loaded_config: dict[str, Any],
-        manifest_entry: str
-    ) ->  dict[str, Any]:
+        manifest_entry: str,
+    ) -> dict[str, Any]:
         """Handle duplicate yaml keys across multiple files.
 
         :param loaded_entry: currently handled manifest entry
@@ -41,17 +42,15 @@ class Parser:
         if duplicates := (loaded_entry.keys() & loaded_config.keys()):
             for duplicate in duplicates:
                 _logger.warning(
-                    f"{manifest_entry} [{duplicate}] already defined, ignoring"
+                    f'{manifest_entry} [{duplicate}] already defined, ignoring'
                 )
         valid_entries = loaded_entry | loaded_config
         return valid_entries
 
     @classmethod
     def handle_name_collisions(
-        cls,
-        loaded_config: dict[str, Any],
-        manifest_entry: str
-    ) -> dict[str, Any] :
+        cls, loaded_config: dict[str, Any], manifest_entry: str
+    ) -> dict[str, Any]:
         """Handle name collision where two sibling commands have
         the same argparse name parameter.
 
@@ -75,9 +74,9 @@ class Parser:
                         replacable.remove(identifier)
                     continue
                 _logger.warning(
-                    f"{manifest_entry} [{key}] found duplicated command "
-                    f"[{item.get('name')}] in parent command "
-                    f"[{item.get('parent', None)}], ignoring"
+                    f'{manifest_entry} [{key}] found duplicated command '
+                    f'[{item.get("name")}] in parent command '
+                    f'[{item.get("parent", None)}], ignoring'
                 )
             else:
                 if not item.get('load', True):
@@ -88,13 +87,10 @@ class Parser:
             )
         return valid_entries
 
-    def get_dependencies(
-        self,
-        manifest: dict
-    ) -> dict[str, type[DataSource] | None]:
+    def get_dependencies(self, manifest: dict) -> dict[str, type[DataSource] | None]:
         depends = manifest.get('depends', []) or []
         if not isinstance(depends, list):
-            _logger.critical("could not parse dependencies, ignoring")
+            _logger.critical('could not parse dependencies, ignoring')
             depends = []
         dependencies = {}
         for item in depends:
@@ -105,46 +101,42 @@ class Parser:
         return dependencies
 
     @property
-    def _validation_predicates(self) -> list[tuple[
-        Callable[[Any], bool],
-        str,
-        ExitCodes]
-    ]:
+    def _validation_predicates(
+        self,
+    ) -> list[tuple[Callable[[Any], bool], str, ExitCodes]]:
         return [
             (
                 lambda manifest: isinstance(manifest, dict),
-                "could not parse manifest",
-                ExitCodes.BAD_MANIFEST
+                'could not parse manifest',
+                ExitCodes.BAD_MANIFEST,
             ),
             (
                 lambda manifest: isinstance(manifest.get('include') or [], list),
-                "include list not a list",
-                ExitCodes.BAD_MANIFEST
+                'include list not a list',
+                ExitCodes.BAD_MANIFEST,
             ),
             (
                 lambda manifest: all(
-                    isinstance(x,str)
-                    for x in (manifest.get('include') or [])
+                    isinstance(x, str) for x in (manifest.get('include') or [])
                 ),
-                "non-string include detected",
-                ExitCodes.BAD_MANIFEST
+                'non-string include detected',
+                ExitCodes.BAD_MANIFEST,
             ),
             (
                 lambda manifest: isinstance(manifest.get('depends') or [], list),
-                "dependency list not a list",
-                ExitCodes.BAD_MANIFEST
+                'dependency list not a list',
+                ExitCodes.BAD_MANIFEST,
             ),
             (
                 lambda manifest: all(
-                    isinstance(x,str)
+                    isinstance(x, str)
                     or (isinstance(x, dict) and 'name' in x and 'datasource' in x)
                     for x in (manifest.get('depends') or [])
                 ),
-                "invalid dependency detected",
-                ExitCodes.BAD_MANIFEST
+                'invalid dependency detected',
+                ExitCodes.BAD_MANIFEST,
             ),
         ]
-
 
     def _validate_manifest(self, manifest):
         for predicate, msg, exitcode in self._validation_predicates:
@@ -153,13 +145,11 @@ class Parser:
                 sys.exit(exitcode.value)
 
     def get_manifest(
-        self,
-        config_root: Path | str,
-        manifest_file: str = 'manifest.yml'
+        self, config_root: Path | str, manifest_file: str = 'manifest.yml'
     ):
         manifest = self.datasource.read_manifest(config_root, manifest_file)
         if not manifest:
-            _logger.critical("could not load manifest, aborting")
+            _logger.critical('could not load manifest, aborting')
             sys.exit(ExitCodes.MISSING_MANIFEST.value)
         return manifest
 
@@ -167,7 +157,7 @@ class Parser:
         tmp = {}
         for k, v in loaded_entry.items():
             if not isinstance(v, dict):
-                _logger.warning(f"could not parse {entry}.{k}")
+                _logger.warning(f'could not parse {entry}.{k}')
                 continue
             if not v.get('load', True):
                 _logger.info(f'{k} marked as unloaded')
@@ -185,8 +175,7 @@ class Parser:
         return tmp
 
     def _convert_to_config(
-        self,
-        loaded_config: dict[str, Any]
+        self, loaded_config: dict[str, Any]
     ) -> dict[str, ParserConfig]:
         for k, v in loaded_config.items():
             try:
@@ -195,15 +184,13 @@ class Parser:
                 _logger.error(f"failed to parse config '{k}', ignoring\n  {e}")
         # pesky "dictionary changed size during iteration"
         converted_config = {
-            k: v
-            for k,v in loaded_config.items()
-            if isinstance(v, ParserConfig)
+            k: v for k, v in loaded_config.items() if isinstance(v, ParserConfig)
         }
         return converted_config
 
     def load(self, config_root: Path | str, manifest: Any) -> dict[str, ParserConfig]:
         if not manifest:
-            _logger.critical("could not load manifest, aborting")
+            _logger.critical('could not load manifest, aborting')
             sys.exit(ExitCodes.MISSING_MANIFEST.value)
         self._validate_manifest(manifest)
         includes = self.datasource.read_includes(config_root, manifest)
@@ -212,7 +199,7 @@ class Parser:
         for entry in includes:
             loaded_entry = self.datasource.read_configuration(config_root, entry)
             if not isinstance(loaded_entry, dict):
-                _logger.warning(f"malformed include {entry}")
+                _logger.warning(f'malformed include {entry}')
                 continue
             if not loaded_entry:
                 continue
@@ -240,7 +227,7 @@ class Parser:
             for arg in args:
                 try:
                     build_args.append(Argument.factory(**arg))
-                except Exception: # any failure is skipped
+                except Exception:  # any failure is skipped
                     _logger.error(f'invalid argument definition,\n{arg}\nskipping')
             command_def['args'] = build_args
 

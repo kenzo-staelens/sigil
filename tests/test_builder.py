@@ -8,13 +8,13 @@ from sigil import Argument, ArgumentGroup, Builder, LibArgParser, ParserConfig
 def test_builder_attach_argument():
     """Test that arguments are attached correctly to a parser."""
     parser = LibArgParser()
-    arg = Argument.factory(name="--verbose", action="store_true", help="verbose")
+    arg = Argument.factory(name='--verbose', action='store_true', help='verbose')
     Builder.attach_argument(parser, arg)
 
     actions = parser._actions
-    verbose_action = next(a for a in actions if a.dest == "verbose")
-    assert verbose_action.option_strings == ["--verbose"]
-    assert verbose_action.help == "verbose"
+    verbose_action = next(a for a in actions if a.dest == 'verbose')
+    assert verbose_action.option_strings == ['--verbose']
+    assert verbose_action.help == 'verbose'
     assert isinstance(verbose_action, _StoreTrueAction)
 
 
@@ -25,11 +25,11 @@ def test_builder_build_subparsers(resolved_config):
 
     # Check root arguments (none here)
     # Check subcommand 'sub'
-    sub_parser = parser._subparsers._group_actions[0]._name_parser_map["sub"]
-    assert sub_parser.prog == "mycli sub"
+    sub_parser = parser._subparsers._group_actions[0]._name_parser_map['sub']
+    assert sub_parser.prog == 'mycli sub'
     # Check subcommand 'leaf' inside sub
-    leaf_parser = sub_parser._subparsers._group_actions[0]._name_parser_map["leaf"]
-    assert leaf_parser.prog == "mycli sub leaf"
+    leaf_parser = sub_parser._subparsers._group_actions[0]._name_parser_map['leaf']
+    assert leaf_parser.prog == 'mycli sub leaf'
 
     # Test default subparser (we didn't set default, so none)
     # We can set default in config and test later
@@ -38,10 +38,10 @@ def test_builder_build_subparsers(resolved_config):
 def test_builder_default_subparser():
     """Test that the default subparser is set correctly."""
     root = ParserConfig.factory(
-        name="mycli",
+        name='mycli',
         subparsers={
-            "foo": ParserConfig.factory(name="foo", default=True),
-            "bar": ParserConfig.factory(name="bar"),
+            'foo': ParserConfig.factory(name='foo', default=True),
+            'bar': ParserConfig.factory(name='bar'),
         },
     )
     builder = Builder()
@@ -50,7 +50,7 @@ def test_builder_default_subparser():
     # The default subparser should be 'foo'
     # We can test by parsing with no subcommand: it should fallback to foo
     args = parser.parse_args([])
-    assert args._sigil_internal_mycli == "foo"  # dest is the parent name
+    assert args._sigil_internal_mycli == 'foo'  # dest is the parent name
 
 
 def test_argument_group_factory():
@@ -61,7 +61,7 @@ def test_argument_group_factory():
         kind='group',
         args=[{'name': '--foo'}, {'name': '--bar'}],
         title='my group',
-        description='some description'
+        description='some description',
     )
     assert group.mutex is False
     assert len(group.args) == 2
@@ -70,9 +70,7 @@ def test_argument_group_factory():
 
     # Mutually exclusive group
     mutex = ArgumentGroup.factory(
-        kind='mutex',
-        args=[{'name': '--baz'}, {'name': '--qux'}],
-        required=True
+        kind='mutex', args=[{'name': '--baz'}, {'name': '--qux'}], required=True
     )
     assert mutex.mutex is True
     assert len(mutex.args) == 2
@@ -86,9 +84,9 @@ def test_builder_attach_argument_group():
         kind='group',
         args=[
             {'name': '--foo', 'help': 'foo help', 'action': 'store_true'},
-            {'name': '--bar', 'type': 'int'}
+            {'name': '--bar', 'type': 'int'},
         ],
-        title='test group'
+        title='test group',
     )
     Builder.attach_argumentgroup(parser, group_def)
     # Find our group by title
@@ -102,7 +100,7 @@ def test_builder_attach_argument_group():
 
     # Parsing should work normally
     args = parser.parse_args(['--foo', '--bar', '42'])
-    assert args.foo is True   # store_true default
+    assert args.foo is True  # store_true default
     assert args.bar == 42
 
 
@@ -113,9 +111,9 @@ def test_builder_attach_argument_mutex_group():
         kind='mutex',
         args=[
             {'name': '--foo', 'action': 'store_true'},
-            {'name': '--bar', 'action': 'store_true'}
+            {'name': '--bar', 'action': 'store_true'},
         ],
-        required=True
+        required=True,
     )
     Builder.attach_argumentgroup(parser, mutex_def)
 
@@ -149,19 +147,14 @@ def test_builder_build_with_group_in_command_args(resolved_config):
     # But we can also build a new config from scratch for clarity.
     from sigil.models import ParserConfig
 
-    root = ParserConfig.factory(
-        name='mycli',
-        script_dir='scripts'
-    )
+    root = ParserConfig.factory(name='mycli', script_dir='scripts')
     group_def = ArgumentGroup.factory(
-        kind='group',
-        args=[{'name': '--opt1'}, {'name': '--opt2'}],
-        title='my options'
+        kind='group', args=[{'name': '--opt1'}, {'name': '--opt2'}], title='my options'
     )
     sub = ParserConfig.factory(
         name='sub',
         parent='root',
-        args=[group_def]   # pass the group as an argument
+        args=[group_def],  # pass the group as an argument
     )
     root.subparsers = {'sub': sub}
 
@@ -170,7 +163,7 @@ def test_builder_build_with_group_in_command_args(resolved_config):
     args = parser.parse_args(['sub', '--opt1', 'value'])
 
     assert args.opt1 == 'value'
-    assert args.opt2 is None   # default absent
+    assert args.opt2 is None  # default absent
 
     # get our subparser handle
     subparser = parser._subparsers._group_actions[0]._name_parser_map['sub']

@@ -10,5 +10,5 @@ class ScriptSource(ABC):
         cls,
         config_root: Path,  # config root
         path: str | None,  # script dir according to root config
-        module_name: str  # data in config file
+        module_name: str,  # data in config file
     ) -> SubcommandModule | None: ...

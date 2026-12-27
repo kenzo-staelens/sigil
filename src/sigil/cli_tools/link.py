@@ -11,10 +11,9 @@ from .util import get_datasource, registers
 
 _logger = logging.getLogger(__name__)
 
+
 def link_registry_item(
-    projectroot,
-    datasource_name='YmlSource',
-    manifest='manifest.yml'
+    projectroot, datasource_name='YmlSource', manifest='manifest.yml'
 ):
     datasource = get_datasource(datasource_name)
     parser = Parser(datasource)
@@ -26,19 +25,20 @@ def link_registry_item(
         sys.exit(ExitCodes.MISSING_ROOT.value)
     Registry().write_registry(raw['root'].name, resolved_path)
 
+
 @registers('link', 'manually add a sigil to the registry.')
 def add_sigil_link(command: argparse.ArgumentParser):
     command.add_argument(
         'path',
         help="target project, default '.'",
         nargs='?',
-        default='.'
+        default='.',
     )
 
     command.add_argument(
         '--manifest',
         help="manifest filename, default 'manifest.yml'",
-        default='manifest.yml'
+        default='manifest.yml',
     )
 
     return lambda args: link_registry_item(args.path, args.datasource, args.manifest)

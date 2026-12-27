@@ -102,7 +102,7 @@ Create `mycli.py`:
 from pathlib import Path
 from sigil import run_from_config
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     run_from_config(Path(__file__).parent)
 ```
 
@@ -392,22 +392,23 @@ Sigil uses YAML by default, but you can supply any datasource whose output can b
 from sigil import DataSource, run_from_config
 from pathlib import Path
 
+
 # Use JSON instead:
 class JsonReader(DataSource):
     def read(self, root_path: Path | str, filename: str) -> dict:
         # read one file and return its parsed contents
         ...
-    
+
     def read_configuration(self, root_path: Path | str, target: str) -> dict | None:
         # read *.json, parse, convert to dict of raw data
         ...
-    
+
     def read_includes(self, root_path: Path | str, manifest: dict) -> list:
         # return resolved includes defined in manifest
         ...
 
 
-run_from_config("/path/to/config", datasource=JsonReader)
+run_from_config('/path/to/config', datasource=JsonReader)
 ```
 
 You can also pass a pre‑loaded dictionary directly by wrapping it:

@@ -9,15 +9,16 @@ _logger = logging.getLogger(__name__)
 
 UNSUPPORTED_KWARGS = [
     # 'dest',  # screws with loading scripts
-    'formatter_class', # is a class, not a string
+    'formatter_class',  # is a class, not a string
     'parents',  # renamed
 ]
+
 
 @dataclass
 class ParserConfig:
     name: str
     dest: str = ''
-    script_dir: str | None = None # only for root
+    script_dir: str | None = None  # only for root
     known_args: bool = False  # whether to use parse_args, or parse_known_args
     # help is so uber-common that while yes it could go into
     # parser_kwargs i still explicitly defined it
@@ -53,7 +54,8 @@ class ParserConfig:
                 if kwarg == 'parents':
                     _logger.warning(
                         f"parser kwarg '{kwarg}' unsupported, "
-                        "ignoring. Did you mean 'parent'?")
+                        "ignoring. Did you mean 'parent'?"
+                    )
                 else:
                     # idk which arg you want
                     _logger.warning(f"parser kwarg '{kwarg}' unsupported, ignoring")
@@ -72,7 +74,7 @@ class ParserConfig:
             'name': source.get('name'),
             'help': source.get('help', 'missing'),
             'load': source.get('load'),
-            'parent': source.get('parent')
+            'parent': source.get('parent'),
         }
 
     @property

@@ -12,11 +12,9 @@ def unlink_registry_item(name):
         print(f"'{name}' is not in the registry")
         sys.exit(ExitCodes.FILE_NOT_FOUND.value)
 
+
 @registers('unlink', 'remove a sigil from the registry.')
 def add_sigil_unlink(command: argparse.ArgumentParser):
-    command.add_argument(
-        'name',
-        help="root command name of the sigil"
-    )
+    command.add_argument('name', help='root command name of the sigil')
 
     return lambda args: unlink_registry_item(args.name)

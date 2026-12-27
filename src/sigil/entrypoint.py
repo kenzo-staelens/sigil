@@ -11,6 +11,7 @@ DEFAULT_SOURCE = JSONSource
 
 try:
     from .datasource import YmlSource
+
     DEFAULT_SOURCE = YmlSource
 except (ImportError, ModuleNotFoundError):
     pass
@@ -18,17 +19,18 @@ except (ImportError, ModuleNotFoundError):
 
 logger = Logger(__name__)
 
+
 # default to yamlloader, use whatever datastore you feel like
 def run_from_config(
-        config_root: str | Path,
-        datasource: DataSource | type[DataSource] = (
-            # default to ymlsource if can import
-            DEFAULT_SOURCE
-        ),
-        manifest_target='manifest.yml',
-        # also default to FS scripts
-        script_source: type[ScriptSource]=FilesystemScriptSource
-    ) -> None:
+    config_root: str | Path,
+    datasource: DataSource | type[DataSource] = (
+        # default to ymlsource if can import
+        DEFAULT_SOURCE
+    ),
+    manifest_target='manifest.yml',
+    # also default to FS scripts
+    script_source: type[ScriptSource] = FilesystemScriptSource,
+) -> None:
     resolved, parser = load_from_config(config_root, datasource, manifest_target)
     execution_context = {}
 
@@ -38,10 +40,10 @@ def run_from_config(
     else:
         args = parser.parse_args()
 
-
     scriptloader = ScriptLoader(script_source, parser, args)
     scripts = scriptloader.get_scripts('root', {'root': resolved}, config_root)
     scriptloader.run_scripts(scripts, args, execution_context)
+
 
 def load_from_config(
     config_root: str | Path,
@@ -58,7 +60,7 @@ def load_from_config(
     # NOTE: dependency parsers are *not* cached during a run
     dependency_parsers = Resolver.load_dependencies(depends, datasource)
     resolved = Resolver.resolve_inheritance(raw_data, dependency_parsers)
-    Registry().write_registry(raw_data['root'].name,config_root)
+    Registry().write_registry(raw_data['root'].name, config_root)
     # parser beyond here is an argparser
     parser = Builder.build(resolved)
     return resolved, parser

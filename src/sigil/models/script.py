@@ -8,5 +8,5 @@ class SubcommandModule(ModuleType):
     @staticmethod
     def run(
         args: argparse.Namespace,
-        ctx: dict[str, Any]
+        ctx: dict[str, Any],
     ) -> Callable[[], Any] | None: ...

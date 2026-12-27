@@ -5,6 +5,7 @@ from pathlib import Path
 
 logger = Logger(__name__)
 
+
 class Registry:
     def __init__(self):
         default_registry = Path.home() / '.sigil' / 'registry'
@@ -45,7 +46,7 @@ class Registry:
                 if len(data) != 2:
                     logger.warning('Malformed registry entry: %s', line)
                     continue
-                k,v = data
+                k, v = data
                 if not Path(v).exists():
                     logger.warning('Unknown or malformed sigil path: %s', line)
                     continue

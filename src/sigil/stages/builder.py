@@ -2,23 +2,23 @@ from sigil.models import Argument, ArgumentGroup, LibArgParser, ParserConfig
 
 try:
     import argcomplete  # type: ignore
+
     USE_ARGCOMPLETE = True
 except Exception:
-    USE_ARGCOMPLETE=False
+    USE_ARGCOMPLETE = False
 import logging
 from typing import Any
 
-COMMAND_DEST_FMT='_sigil_internal_%s'
+COMMAND_DEST_FMT = '_sigil_internal_%s'
 META_NAME_FIELD = '_sigil_meta_name'
 _logger = logging.getLogger(__name__)
+
 
 class Builder:
     # also in place modification, returning just causes more problems anyway
     @classmethod
     def _build_subparsers(
-        cls,
-        base_parser: LibArgParser,
-        parser_data: ParserConfig
+        cls, base_parser: LibArgParser, parser_data: ParserConfig
     ) -> None:
         # own subcommands + those of inherited sigils, one action
         subcommands = cls._collect_subcommands(parser_data)
@@ -38,10 +38,12 @@ class Builder:
                     )
                     setattr(argparser, META_NAME_FIELD, subcommand.dest_name)
                     if hasattr(base_parser, META_NAME_FIELD):
-                        argparser.set_defaults(**{
-                            COMMAND_DEST_FMT % getattr(base_parser, META_NAME_FIELD):
-                            subcommand.name
-                        })
+                        argparser.set_defaults(
+                            **{
+                                COMMAND_DEST_FMT
+                                % getattr(base_parser, META_NAME_FIELD): subcommand.name
+                            }
+                        )
                 except Exception as e:
                     _logger.error(
                         f"unable to instantiate subcommand '{subcommand.name}'\n  {e}"
@@ -52,7 +54,7 @@ class Builder:
                         cls.attach_argument(argparser, arg)
                     except Exception as e:
                         _logger.error(
-                            f"unable to attach argument {getattr(arg,'name', '?')} "
+                            f'unable to attach argument {getattr(arg, "name", "?")} '
                             f"to command '{getattr(subcommand, 'name', '?')}'\n  {e}"
                         )
                         # parser valid, just some args missing
@@ -101,9 +103,7 @@ class Builder:
 
     @classmethod
     def attach_argument(
-        cls,
-        parser: LibArgParser,
-        argument_config: Argument | ArgumentGroup
+        cls, parser: LibArgParser, argument_config: Argument | ArgumentGroup
     ) -> None:
         if isinstance(argument_config, ArgumentGroup):
             cls.attach_argumentgroup(parser, argument_config)
@@ -114,20 +114,16 @@ class Builder:
         skip_req = argument_config.kw.get('action') in {'version', 'help'}
         if not skip_req and any(x.startswith('-') for x in argument_config.name):
             # if no '--name' or '-n' exists it's required by default
-            conditional_args['required']=argument_config.required
+            conditional_args['required'] = argument_config.required
 
         parser.add_argument(
             *argument_config.name,
             help=argument_config.help,
-            **(argument_config.kw | conditional_args)
+            **(argument_config.kw | conditional_args),
         )
 
     @classmethod
-    def attach_argumentgroup(
-        cls,
-        parser: LibArgParser,
-        argument_config: ArgumentGroup
-    ):
+    def attach_argumentgroup(cls, parser: LibArgParser, argument_config: ArgumentGroup):
         if argument_config.mutex:
             group_method = parser.add_mutually_exclusive_group
         else:
@@ -137,13 +133,10 @@ class Builder:
             # for all intents and purposes in attach_argument(group)
             # a group has the same interface used in these methods
             # as a parser has; we can thus assume group is a parser
-            cls.attach_argument(grp, arg) # type: ignore
+            cls.attach_argument(grp, arg)  # type: ignore
 
     @classmethod
-    def build(
-        cls,
-        root_data: ParserConfig
-    ) -> LibArgParser:
+    def build(cls, root_data: ParserConfig) -> LibArgParser:
         root_parser = LibArgParser(
             root_data.name,
             parents=root_data.parents,
@@ -154,7 +147,7 @@ class Builder:
                 cls.attach_argument(root_parser, arg)
             except Exception as e:
                 _logger.error(
-                    f"unable to attach argument {getattr(arg,'name', '?')} "
+                    f'unable to attach argument {getattr(arg, "name", "?")} '
                     f"to command 'root'\n  {e}"
                 )
 

@@ -55,6 +55,7 @@ def test_exit_codes_values():
     values = [c.value for c in ExitCodes]
     assert values == list(range(1, len(values) + 1))  # unique, contiguous
 
+
 @pytest.mark.parametrize('value', [None, ''])
 def test_defaults_to_home(home, monkeypatch, value):
     if value is not None:

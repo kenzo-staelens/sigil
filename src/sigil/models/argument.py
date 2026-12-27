@@ -3,18 +3,13 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any, cast
 
-AGGREGATE_TYPES = [
-    'group',
-    'mutex'
-]
+AGGREGATE_TYPES = ['group', 'mutex']
 
-ALLOWED_KINDS = [
-    'argument',
-    *AGGREGATE_TYPES
-]
+ALLOWED_KINDS = ['argument', *AGGREGATE_TYPES]
 
 
 _logger = logging.getLogger(__name__)
+
 
 @dataclass
 class ArgumentGroup:
@@ -28,18 +23,11 @@ class ArgumentGroup:
         kind: str = cast(str, kwargs.pop('kind', 'argument'))
         # yes argparse only supports these 2 groupings for now
         # but it can't hurt to not write an if/else ladder in the future
-        is_mutex = {
-            'group': False,
-            'mutex': True
-        }.get(kind, False)
+        is_mutex = {'group': False, 'mutex': True}.get(kind, False)
         incoming_args: list[dict[str, Any]] = cast(
-            list[dict[str, Any]],
-            kwargs.pop('args',  [])
+            list[dict[str, Any]], kwargs.pop('args', [])
         )
-        group_content = [
-            Argument.factory(**arg)
-            for arg in incoming_args
-        ]
+        group_content = [Argument.factory(**arg) for arg in incoming_args]
         uncaught_kwargs = {k: kwargs[k] for k in kwargs if k not in cls.__match_args__}
         return cls(args=group_content, mutex=is_mutex, kw=uncaught_kwargs)
 
@@ -67,10 +55,10 @@ class Argument:
             del kwargs['kind']  # fix explicit "kind: argument"
         name = kwargs.get('name')
         if isinstance(name, str):
-            kwargs['name'] = [name] # type: ignore
+            kwargs['name'] = [name]  # type: ignore
         uncaught_kwargs = {k: kwargs[k] for k in kwargs if k not in cls.__match_args__}
         caught_kwargs = {k: kwargs[k] for k in kwargs if k in cls.__match_args__}
-        return cls(**caught_kwargs, kw=uncaught_kwargs) # type: ignore
+        return cls(**caught_kwargs, kw=uncaught_kwargs)  # type: ignore
 
     def __post_init__(self):
         if argtype := self.kw.get('type'):
@@ -85,8 +73,7 @@ class Argument:
             if not hasattr(builtins, argtype):
                 del self.kw['type']
                 _logger.warning(
-                    f"unable to find builtin type '{argtype}', "
-                    "ignoring key 'type'"
+                    f"unable to find builtin type '{argtype}', ignoring key 'type'",
                 )
             else:
                 self.kw['type'] = getattr(builtins, argtype)

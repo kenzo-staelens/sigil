@@ -9,6 +9,7 @@ from .datasource import (
 
 try:
     from .datasource import YmlSource  # noqa: F401
+
     yml_ok = True
 except (ImportError, ModuleNotFoundError):
     yml_ok = False
