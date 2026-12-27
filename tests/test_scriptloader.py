@@ -224,3 +224,23 @@ def test_script_loader_script_without_script_dir_exits(caplog):
 
     assert info.value.code == ExitCodes.MISSING_SCRIPT.value
     assert "Failed to resolve script dir" in caplog.text
+
+
+def test_script_loader_get_next_node_preserves_inherited_root():
+    """Test that a match nested in an inherited lib keeps the deeper lib_root."""
+    lib_b = ParserConfig.factory(
+        name="lib_b",
+        subparsers={"b": ParserConfig.factory(name="b")},
+    )
+    lib_a = ParserConfig.factory(
+        name="lib_a",
+        inherited=[("lib_b_root", lib_b)],
+    )
+    node = ParserConfig.factory(
+        name="node",
+        inherited=[("lib_a_root", lib_a)],
+    )
+    loader = ScriptLoader(FilesystemScriptSource, None, None)
+    root, found = loader._get_next_node(node, "b")
+    assert root == "lib_b_root"
+    assert found is lib_b

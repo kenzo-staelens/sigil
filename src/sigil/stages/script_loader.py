@@ -104,8 +104,16 @@ class ScriptLoader:
         if chosen in node.subparsers:
             return None, node
         for lib_root, lib in node.inherited:
-            if self._get_next_node(lib, chosen)[1]:
+            r = self._get_next_node(lib, chosen)
+            if r[1] is None:
+                # maybe in another subparser
+                continue
+            if r[0] is None:
+                # get next node found in lib.subparsers
+                # swap in relevant lib_root
                 return lib_root, lib
+            # just unrolling recursion
+            return r
         return None, None
 
     def _load_scripts(self, script_targets) -> list:
