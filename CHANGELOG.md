@@ -12,6 +12,7 @@
 - Added compose-docs devtool to locally host documentation
 - Added support for dest on commands such that subcommands with the same name as parent correctly run scripts
   scripts wanting access to that renamed command may access them with `_sigil_internal_%s_%s` % (name, dest)
+- Added --manifest arguments to link, requirements and tree
 
 ### Changed
 

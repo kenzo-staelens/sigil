@@ -140,7 +140,8 @@ bar:
     handler(argparse.Namespace(
         path=str(project_root),
         datasource="YmlSource",
-        outfile=outfile
+        outfile=outfile,
+        manifest="manifest.yml"
     ))
     assert outfile.read_text() == "# foo\nrequests\n\n# bar\npyyaml"
 
@@ -159,7 +160,8 @@ def test_handler_aborts_when_no_requirements(
     handler(argparse.Namespace(
         path=str(project_root),
         datasource="YmlSource",
-        outfile=outfile
+        outfile=outfile,
+        manifest="manifest.yml"
     ))
     assert not outfile.exists()
     assert capsys.readouterr().out.strip() == "no requirements detected, aborting."
@@ -189,7 +191,8 @@ foo:
     handler(argparse.Namespace(
         path=str(project_root),
         datasource="YmlSource",
-        outfile=outfile
+        outfile=outfile,
+        manifest="manifest.yml"
     ))
     assert outfile.read_text() == "# foo\nrequests"
 
@@ -251,6 +254,7 @@ foo:
     handler(argparse.Namespace(
         path=str(project_root),
         datasource="YmlSource",
-        outfile=outfile
+        outfile=outfile,
+        manifest="manifest.yml"
     ))
     assert outfile.read_text() == "# foo\nrequests"

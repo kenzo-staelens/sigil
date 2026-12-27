@@ -7,10 +7,14 @@ from sigil import Parser
 from .util import get_datasource, registers
 
 
-def resolve_requirements(projectroot, datasource_name='YmlSource'):
+def resolve_requirements(
+    projectroot,
+    datasource_name='YmlSource',
+    manifest="manifest.yml"
+):
     datasource = get_datasource(datasource_name)
     parser = Parser(datasource)
-    manifest = parser.get_manifest(projectroot)
+    manifest = parser.get_manifest(projectroot, manifest)
     raw = parser.load(projectroot, manifest)
     reqs_list = []
     for key, parsed_data in raw.items():
@@ -42,6 +46,11 @@ def add_sigil_requirements(command: argparse.ArgumentParser):
         help="outfile",
         default='requirements.txt',
     )
+    command.add_argument(
+        '--manifest',
+        help="manifest filename, default 'manifest.yml'",
+        default='manifest.yml'
+    )
     def _(args: argparse.Namespace):
         overwrite='y'
         if os.path.exists(args.outfile):
@@ -51,7 +60,7 @@ def add_sigil_requirements(command: argparse.ArgumentParser):
         if overwrite not in {'y', 'yes'}:
             print('aborting')
             return
-        reqs = resolve_requirements(args.path, args.datasource)
+        reqs = resolve_requirements(args.path, args.datasource, args.manifest)
         if not reqs:
             print('no requirements detected, aborting.')
             return

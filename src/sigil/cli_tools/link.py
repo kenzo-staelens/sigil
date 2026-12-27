@@ -11,10 +11,14 @@ from .util import get_datasource, registers
 
 _logger = logging.getLogger(__name__)
 
-def link_registry_item(projectroot, datasource_name='YmlSource'):
+def link_registry_item(
+    projectroot,
+    datasource_name='YmlSource',
+    manifest='manifest.yml'
+):
     datasource = get_datasource(datasource_name)
     parser = Parser(datasource)
-    manifest = parser.get_manifest(projectroot)
+    manifest = parser.get_manifest(projectroot, manifest)
     raw = parser.load(projectroot, manifest)
     resolved_path = Path(projectroot).resolve()
     if not raw.get('root'):
@@ -31,4 +35,10 @@ def add_sigil_link(command: argparse.ArgumentParser):
         default='.'
     )
 
-    return lambda args: link_registry_item(args.path, args.datasource)
+    command.add_argument(
+        '--manifest',
+        help="manifest filename, default 'manifest.yml'",
+        default='manifest.yml'
+    )
+
+    return lambda args: link_registry_item(args.path, args.datasource, args.manifest)

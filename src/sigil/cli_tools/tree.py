@@ -34,10 +34,10 @@ def parser_tree(
     return out
 
 
-def display_project(projectroot, datasource_name='YmlSource'):
+def display_project(projectroot, datasource_name='YmlSource', manifest='manifest.yml'):
     datasource = get_datasource(datasource_name)
     parser = Parser(datasource)
-    manifest = parser.get_manifest(projectroot)
+    manifest = parser.get_manifest(projectroot, manifest)
     raw = parser.load(projectroot, manifest)
     # inherited subcommands are part of the tree
     depends = parser.get_dependencies(manifest)
@@ -54,4 +54,9 @@ def add_sigil_tree(command: argparse.ArgumentParser):
         nargs='?',
         default='.',
     )
-    return lambda args: display_project(args.path, args.datasource)
+    command.add_argument(
+        '--manifest',
+        help="manifest filename, default 'manifest.yml'",
+        default='manifest.yml'
+    )
+    return lambda args: display_project(args.path, args.datasource, args.manifest)
