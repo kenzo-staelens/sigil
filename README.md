@@ -62,13 +62,13 @@ pip install sigil-cli
 > Additionally please include pre commit hooks in your setup.
 > `git config core.hooksPath .githooks` (local tests must pass before commit)
 
-The `init` command generates a project directory with a sample configuration and entrypoint:
+The `init` command generates an empty project directory with blank configuration and entrypoint:
 
 ```bash
 sigil init demo
 sigil validate demo/ # optional, should not output anything for correct configurations
 cd demo
-python main.py --help
+python main.py --help  # empty but functional
 ```
 
 For a full walkthrough with custom commands and arguments, see steps 0-4 below.
@@ -354,7 +354,7 @@ See `examples/inherit_lib` and `examples/inherit_app`.
 
 | Command | Purpose |
 | --- | --- |
-| `sigil init [project_name]` | Creates a new project folder with a sample ready-to-run Python entrypoint. |
+| `sigil init [project_name]` | Creates a new project folder with a blank ready-to-run Python entrypoint. |
 | `sigil validate [project_path, default '.']` | Checks your sigil definition for schema errors and missing references. Run this after heavy edits to catch mistakes early. |
 | `sigil tree [project_path, default '.']` | Print the command structure of a sigil. |
 | `sigil requirements [project_path, default '.']` | Generate a requirements.txt file from active subcommands in the sigil. |

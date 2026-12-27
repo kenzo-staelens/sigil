@@ -32,8 +32,11 @@ Check the install
    $ sigil --version
    Sigil 1.7.0
    $ sigil init demo
-   $ python demo/main.py Ada --shout
-   HELLO ADA!
+   $ python demo/main.py --help
+   usage: demo [-h]
+
+   options:
+      -h, --help  show this help message and exit
 
 Working on sigil
 ----------------

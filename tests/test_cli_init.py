@@ -37,13 +37,10 @@ def test_create_project_success(tmp_path: Path):
     # Check root.yml contains the project name
     root_yml = (yml_path / "root.yml").read_text()
     assert "name: testproject" in root_yml
-    assert "--shout" in root_yml
-    assert "--verbose" in root_yml
 
     # Check root.py contains the run function
     root_py = (scripts_path / "root.py").read_text()
     assert "def run(args: argparse.Namespace, ctx: dict[str, Any])" in root_py
-    assert "message = f'hello {args.name}!'" in root_py
 
 def test_create_project_already_exists(tmp_path: Path):
     """Test that create_project exits with error if project already exists."""

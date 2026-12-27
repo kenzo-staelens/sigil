@@ -29,6 +29,10 @@ class FilesystemScriptSource(ScriptSource):
 
         try:
             rel_path = module_dir.relative_to(config_root_path)
+            # also insert into sys.modules for other imports
+            p = module_dir.relative_to(config_root_path.parent)
+            pk = '.'.join(p.parts)
+            self._insert_fake_init(pk, module_dir)
         except ValueError:
             # If the module is outside config_root, fallback to a safe unique namespace
             rel_path = Path("_dynamic_") / module_dir.name
@@ -64,7 +68,6 @@ class FilesystemScriptSource(ScriptSource):
             module_dir,
             module_name
         )
-
         spec = importlib.util.spec_from_file_location(package_name, file_path)
         if not spec:
             raise FileNotFoundError(file_path)
@@ -72,3 +75,11 @@ class FilesystemScriptSource(ScriptSource):
         sys.modules[package_name] = module
         cast(Loader, spec.loader).exec_module(module)
         return cast(SubcommandModule, module) # or at least assumed to be by contract
+
+    def _insert_fake_init(self, key, path):
+        from types import ModuleType
+        m = ModuleType(key)
+        m.__file__ = str(path/'__init__.py')
+        m.__path__ = [str(path)]
+        m.__package__ = key
+        sys.modules[key] = m

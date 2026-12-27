@@ -21,6 +21,7 @@
   and is implemented as method on the DataSource class itself
 - DataSource implements a new read_includes abstract method to resolve included sources
 - Improved handling of malformed included files. Bundled datasources now skip those files instead of exiting.
+- `sigil init` now creates an empty project instead of an example project
 
 Update any custom datasources you have in accordance with these updates
 
@@ -36,6 +37,8 @@ Update any custom datasources you have in accordance with these updates
 - Fixed an error when a default subcommand with required (defaulted) arguments
   was invoked implicitly
 - Fixed a bug/incorrect implementation of script execution order
+- Fixed another bug where relative imports were not working when the imported module
+  is not in sys.modules
 
 ## [1.7.1] - 21/12/2026
 
