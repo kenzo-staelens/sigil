@@ -35,14 +35,19 @@ def test_write_existing_name_is_not_overwritten(tmp_path):
     assert reg.read_registry() == {'x': str(a)}
 
 
-def test_read_skips_blank_malformed_and_missing(tmp_path):
+def test_read_skips_blank_and_malformed(tmp_path):
     good = tmp_path / 'good'
     good.mkdir()
     reg = Registry()
     reg.registry_path.write_text(
-        f'\ngood:{good}\nno_colon\na:b:c\ngone:{tmp_path / "nope"}\n'
+        f'\ngood:{good}\nno_colon\na:b:c\nmalformed/some/path'
     )
-    assert reg.read_registry() == {'good': str(good)}
+    assert reg.read_registry() == {
+        'good': str(good),
+        # drops no_colon as missing
+        'a': 'b:c'
+        # drops malformed as missing colon but with data
+    }
 
 
 def test_link_registers_project():

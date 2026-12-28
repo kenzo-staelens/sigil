@@ -46,10 +46,10 @@ class Registry:
                 if len(data) != 2:
                     logger.warning('Malformed registry entry: %s', line)
                     continue
+                # should not test on path is an existing file path
+                # if future datasources are non-local-file
+                # (which is technically supported)
                 k, v = data
-                if not Path(v).exists():
-                    logger.warning('Unknown or malformed sigil path: %s', line)
-                    continue
                 registry[k] = v
         return registry
 

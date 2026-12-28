@@ -31,8 +31,7 @@ How entries are used
 --------------------
 
 ``depends`` names are looked up here. Missing entries exit with
-``MISSING_DEPENDENCY`` (6). Entries whose path no longer exists are ignored
-with a warning, and malformed lines are skipped.
+``MISSING_DEPENDENCY`` (6). Malformed lines are skipped with a warning.
 
 Conflicts
 ---------

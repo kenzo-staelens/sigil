@@ -114,7 +114,7 @@ During a run
      - ``registry key <k> exists: <path> skipping``
      - :doc:`../explanation/registry`
    * - warning
-     - ``Malformed registry entry`` / ``Unknown or malformed sigil path``
+     - ``Malformed registry entry``
      - :doc:`../explanation/registry`
    * - warning
      - ``no root path declared for script loading, skipping <script>``
