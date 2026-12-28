@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.8.0] - unreleased
+## [1.8.0] - 28/12/2026
 
 ### Added
 

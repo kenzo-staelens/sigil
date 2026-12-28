@@ -30,7 +30,7 @@ Check the install
 .. code-block:: console
 
    $ sigil --version
-   Sigil 1.7.0
+   Sigil 1.8.0
    $ sigil init demo
    $ python demo/main.py --help
    usage: demo [-h]
